@@ -21,7 +21,7 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 	if err := user.Validate(); err != nil {
 		return nil, err
 	}
-	
+
 	// Hash password
 	hashedPassword, err := utils.HashedPassword(user.Password)
 	if err != nil {
@@ -80,4 +80,36 @@ func (u *UserService) LoginUser(req *user_dtos.UserLoginRequest) (*user_dtos.Use
 		CreatedAt: existingUser.CreatedAt,
 		UpdatedAt: existingUser.UpdatedAt,
 	}, nil
+}
+
+func (u *UserService) FindUserById(id string) (*user_dtos.UserResponse, error) {
+	data, err := u.userInterface.FindUserById(id)
+	if err != nil {
+		return nil, err
+	}
+	return &user_dtos.UserResponse{
+		Id:        data.Id,
+		Email:     data.Email,
+		Name:      data.Name,
+		CreatedAt: data.CreatedAt,
+		UpdatedAt: data.UpdatedAt,
+	}, nil
+}
+
+func (u *UserService) FindUserByEmail(email string) (*user_dtos.UserResponse, error) {
+	data, err := u.userInterface.FindUserByEmail(email)
+	if err != nil {
+		return nil, err
+	}
+	return &user_dtos.UserResponse{
+		Id:        data.Id,
+		Email:     data.Email,
+		Name:      data.Name,
+		CreatedAt: data.CreatedAt,
+		UpdatedAt: data.UpdatedAt,
+	}, nil
+}
+
+func (u *UserService) DeleteUser(id string) error {
+	return u.userInterface.DeleteUser(id)
 }
