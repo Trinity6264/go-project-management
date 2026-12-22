@@ -35,14 +35,49 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 		return nil, err
 	}
 
+	// Generate JWT
+	token, err := utils.GenerateJWT(data.Id, data.Email)
+	if err != nil {
+		return nil, errors.New("failed to generate token")
+	}
+
 	userLoginResponse := user_dtos.UserLoginResponse{
 		Email:     data.Email,
 		Id:        data.Id,
 		Name:      data.Name,
 		CreatedAt: data.CreatedAt,
 		UpdatedAt: data.UpdatedAt,
-		Token: "",
+		Token:     token,
 	}
 
 	return &userLoginResponse, nil
+}
+
+func (u *UserService) LoginUser(req *user_dtos.UserLoginRequest) (*user_dtos.UserLoginResponse, error) {
+	if err := req.Validate(); err != nil {
+		return nil, err
+	}
+
+	existingUser, err := u.userInterface.FindUserByEmail(req.Email)
+	if err != nil {
+		return nil, errors.New("invalid email or password")
+	}
+
+	if err := utils.ComparePassword(req.Password, existingUser.Password); err != nil {
+		return nil, errors.New("invalid email or password")
+	}
+
+	token, err := utils.GenerateJWT(existingUser.Id, existingUser.Email)
+	if err != nil {
+		return nil, errors.New("failed to generate token")
+	}
+
+	return &user_dtos.UserLoginResponse{
+		Id:        existingUser.Id,
+		Email:     existingUser.Email,
+		Name:      existingUser.Name,
+		Token:     token,
+		CreatedAt: existingUser.CreatedAt,
+		UpdatedAt: existingUser.UpdatedAt,
+	}, nil
 }
