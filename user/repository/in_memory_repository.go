@@ -43,20 +43,6 @@ func (r *InMemoryRepository) FindUserByEmail(email string) (*model.UserModel, er
 	return nil, errors.New("User not found")
 }
 
-func (r *InMemoryRepository) LoginUser(user *user_dtos.UserLoginRequest) (*model.UserModel, error) {
-	r.vu.Lock()
-	defer r.vu.Unlock()
-	for _, existingUser := range r.users {
-		if existingUser.Email == user.Email {
-			if existingUser.Password != user.Password {
-				return nil, errors.New("Invalid password")
-			}
-			return &existingUser, nil
-		}
-	}
-	return nil, errors.New("User not found")
-}
-
 func (r *InMemoryRepository) CreateUser(user *user_dtos.UserCreateRequest) (*model.UserModel, error) {
 	r.vu.Lock()
 	defer r.vu.Unlock()
