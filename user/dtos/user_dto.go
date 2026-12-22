@@ -9,7 +9,7 @@ import (
 )
 
 type UserLoginRequest struct {
-	Email    string `json:"email" binding:"required"`
+	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required"`
 }
 
@@ -37,20 +37,48 @@ type UserResponse struct {
 }
 
 
+func normalizeAndValidateEmail(raw string) (string, error) {
+	email := strings.ToLower(strings.TrimSpace(raw))
+	if email == "" {
+		return "", errors.New("email is required")
+	}
+	addr, err := mail.ParseAddress(email)
+	if err != nil || addr.Address != email || !strings.Contains(strings.SplitN(email, "@", 2)[1], ".") {
+		return "", errors.New("email is invalid")
+	}
+	return email, nil
+}
+
+// Validate normalizes and validates fields on UserLoginRequest.
+func (u *UserLoginRequest) Validate() error {
+	if u == nil {
+		return errors.New("request cannot be nil")
+	}
+
+	email, err := normalizeAndValidateEmail(u.Email)
+	if err != nil {
+		return err
+	}
+	u.Email = email
+
+	if strings.TrimSpace(u.Password) == "" {
+		return errors.New("password is required")
+	}
+
+	return nil
+}
+
 // Validate normalizes and validates fields on UserCreateRequest.
 func (u *UserCreateRequest) Validate() error {
 	if u == nil {
 		return errors.New("request cannot be nil")
 	}
 
-	u.Email = strings.ToLower(strings.TrimSpace(u.Email))
-	if u.Email == "" {
-		return errors.New("email is required")
+	email, err := normalizeAndValidateEmail(u.Email)
+	if err != nil {
+		return err
 	}
-	addr, err := mail.ParseAddress(u.Email)
-	if err != nil || addr.Address != u.Email || !strings.Contains(strings.SplitN(u.Email, "@", 2)[1], ".") {
-		return errors.New("email is invalid")
-	}
+	u.Email = email
 
 	u.Name = strings.TrimSpace(u.Name)
 	nameLen := utf8.RuneCountInString(u.Name)

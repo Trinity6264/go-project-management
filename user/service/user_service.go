@@ -41,7 +41,7 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 		Name:      data.Name,
 		CreatedAt: data.CreatedAt,
 		UpdatedAt: data.UpdatedAt,
-		// Token: "",
+		Token: "",
 	}
 
 	return &userLoginResponse, nil
