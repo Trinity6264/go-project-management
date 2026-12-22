@@ -14,6 +14,13 @@ type InMemoryRepository struct {
 	vu    sync.Mutex
 }
 
+func NewInMemoryRepository() *InMemoryRepository {
+	return &InMemoryRepository{
+		users: make([]model.UserModel, 0),
+		vu:    sync.Mutex{},
+	}
+}
+
 func (r *InMemoryRepository) FindUserById(id string) (*model.UserModel, error) {
 	r.vu.Lock()
 	defer r.vu.Unlock()
