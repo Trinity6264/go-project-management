@@ -23,9 +23,9 @@ type UserLoginResponse struct {
 }
 
 type UserCreateRequest struct {
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required,min=6,max=12"`
-	Name     string `json:"name" binding:"required,min=3,max=20"`
+	Email    string `json:"email" binding:"required,email" msg:"email must be a valid email address"`
+	Password string `json:"password" binding:"required,min=6,max=12" msg:"password must be between 6 and 12 characters"`
+	Name     string `json:"name" binding:"required,min=3,max=20" msg:"name must be between 3 and 20 characters"`
 }
 
 type UserResponse struct {
@@ -35,7 +35,6 @@ type UserResponse struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
-
 
 func normalizeAndValidateEmail(raw string) (string, error) {
 	email := strings.ToLower(strings.TrimSpace(raw))
