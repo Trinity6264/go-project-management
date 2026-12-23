@@ -3,9 +3,11 @@ package service
 import (
 	"errors"
 	user_dtos "go-project-management/user/dtos"
+	"go-project-management/user/errs"
 	userInterface "go-project-management/user/interface"
 	"go-project-management/user/model"
 	"go-project-management/utils"
+	"strings"
 	"time"
 )
 
@@ -76,11 +78,14 @@ func (u *UserService) LoginUser(req *user_dtos.UserLoginRequest) (*user_dtos.Use
 
 	existingUser, err := u.userInterface.FindUserByEmail(req.Email)
 	if err != nil {
-		return nil, errors.New("invalid email or password")
+		if errors.Is(err, errs.ErrUserNotFound) {
+			return nil, errs.ErrInvalidCredentials
+		}
+		return nil, err
 	}
 
 	if err := utils.ComparePassword(req.Password, existingUser.HashedPassword); err != nil {
-		return nil, errors.New("invalid email or password")
+		return nil, errs.ErrInvalidCredentials
 	}
 
 	token, err := utils.GenerateJWT(existingUser.Id, existingUser.Email)
@@ -113,7 +118,7 @@ func (u *UserService) FindUserById(id string) (*user_dtos.UserResponse, error) {
 }
 
 func (u *UserService) FindUserByEmail(email string) (*user_dtos.UserResponse, error) {
-	data, err := u.userInterface.FindUserByEmail(email)
+	data, err := u.userInterface.FindUserByEmail(strings.ToLower(strings.TrimSpace(email)))
 	if err != nil {
 		return nil, err
 	}

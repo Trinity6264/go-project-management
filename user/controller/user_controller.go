@@ -3,6 +3,7 @@ package controller
 import (
 	"errors"
 	user_dtos "go-project-management/user/dtos"
+	"go-project-management/user/errs"
 	"go-project-management/user/service"
 	"net/http"
 	"reflect"
@@ -29,11 +30,7 @@ func (c *UserController) Register(ctx *gin.Context) {
 
 	res, err := c.userService.CreateUser(&req)
 	if err != nil {
-		status := http.StatusBadRequest
-		if err.Error() == "User already exists" {
-			status = http.StatusConflict
-		}
-		ctx.JSON(status, gin.H{"message": err.Error()})
+		writeServiceError(ctx, err)
 		return
 	}
 
@@ -49,15 +46,26 @@ func (c *UserController) Login(ctx *gin.Context) {
 
 	res, err := c.userService.LoginUser(&req)
 	if err != nil {
-		status := http.StatusBadRequest
-		if err.Error() == "invalid email or password" {
-			status = http.StatusUnauthorized
-		}
-		ctx.JSON(status, gin.H{"message": err.Error()})
+		writeServiceError(ctx, err)
 		return
 	}
 
 	ctx.JSON(http.StatusOK, res)
+}
+
+func writeServiceError(ctx *gin.Context, err error) {
+	switch {
+	case errors.Is(err, errs.ErrValidation):
+		ctx.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
+	case errors.Is(err, errs.ErrUserAlreadyExists):
+		ctx.JSON(http.StatusConflict, gin.H{"message": err.Error()})
+	case errors.Is(err, errs.ErrInvalidCredentials):
+		ctx.JSON(http.StatusUnauthorized, gin.H{"message": err.Error()})
+	case errors.Is(err, errs.ErrUserNotFound):
+		ctx.JSON(http.StatusNotFound, gin.H{"message": err.Error()})
+	default:
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "internal server error"})
+	}
 }
 
 func formatValidationError(req any, err error) string {

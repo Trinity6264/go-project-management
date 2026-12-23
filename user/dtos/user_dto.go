@@ -1,7 +1,8 @@
 package user_dtos
 
 import (
-	"errors"
+	"fmt"
+	"go-project-management/user/errs"
 	"net/mail"
 	"strings"
 	"time"
@@ -39,11 +40,11 @@ type UserResponse struct {
 func normalizeAndValidateEmail(raw string) (string, error) {
 	email := strings.ToLower(strings.TrimSpace(raw))
 	if email == "" {
-		return "", errors.New("email is required")
+		return "", fmt.Errorf("%w: email is required", errs.ErrValidation)
 	}
 	addr, err := mail.ParseAddress(email)
 	if err != nil || addr.Address != email || !strings.Contains(strings.SplitN(email, "@", 2)[1], ".") {
-		return "", errors.New("email is invalid")
+		return "", fmt.Errorf("%w: email is invalid", errs.ErrValidation)
 	}
 	return email, nil
 }
@@ -51,7 +52,7 @@ func normalizeAndValidateEmail(raw string) (string, error) {
 // Validate normalizes and validates fields on UserLoginRequest.
 func (u *UserLoginRequest) Validate() error {
 	if u == nil {
-		return errors.New("request cannot be nil")
+		return fmt.Errorf("%w: request cannot be nil", errs.ErrValidation)
 	}
 
 	email, err := normalizeAndValidateEmail(u.Email)
@@ -61,7 +62,7 @@ func (u *UserLoginRequest) Validate() error {
 	u.Email = email
 
 	if strings.TrimSpace(u.Password) == "" {
-		return errors.New("password is required")
+		return fmt.Errorf("%w: password is required", errs.ErrValidation)
 	}
 
 	return nil
@@ -70,7 +71,7 @@ func (u *UserLoginRequest) Validate() error {
 // Validate normalizes and validates fields on UserCreateRequest.
 func (u *UserCreateRequest) Validate() error {
 	if u == nil {
-		return errors.New("request cannot be nil")
+		return fmt.Errorf("%w: request cannot be nil", errs.ErrValidation)
 	}
 
 	email, err := normalizeAndValidateEmail(u.Email)
@@ -82,15 +83,15 @@ func (u *UserCreateRequest) Validate() error {
 	u.Name = strings.TrimSpace(u.Name)
 	nameLen := utf8.RuneCountInString(u.Name)
 	if nameLen < 3 || nameLen > 20 {
-		return errors.New("name must be between 3 and 20 characters")
+		return fmt.Errorf("%w: name must be between 3 and 20 characters", errs.ErrValidation)
 	}
 
 	passLen := utf8.RuneCountInString(u.Password)
 	if passLen < 6 || passLen > 12 {
-		return errors.New("password must be between 6 and 12 characters")
+		return fmt.Errorf("%w: password must be between 6 and 12 characters", errs.ErrValidation)
 	}
 	if strings.TrimSpace(u.Password) == "" {
-		return errors.New("password cannot be blank")
+		return fmt.Errorf("%w: password cannot be blank", errs.ErrValidation)
 	}
 
 	return nil

@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"errors"
+	"go-project-management/user/errs"
 	model "go-project-management/user/model"
 	"sync"
 )
@@ -26,7 +26,7 @@ func (r *InMemoryRepository) FindUserById(id string) (*model.UserModel, error) {
 			return &user, nil
 		}
 	}
-	return nil, errors.New("User not found")
+	return nil, errs.ErrUserNotFound
 }
 
 func (r *InMemoryRepository) FindUserByEmail(email string) (*model.UserModel, error) {
@@ -37,7 +37,7 @@ func (r *InMemoryRepository) FindUserByEmail(email string) (*model.UserModel, er
 			return &user, nil
 		}
 	}
-	return nil, errors.New("User not found")
+	return nil, errs.ErrUserNotFound
 }
 
 func (r *InMemoryRepository) CreateUser(user *model.UserModel) (*model.UserModel, error) {
@@ -45,7 +45,7 @@ func (r *InMemoryRepository) CreateUser(user *model.UserModel) (*model.UserModel
 	defer r.mu.Unlock()
 	for _, existingUser := range r.users {
 		if existingUser.Email == user.Email {
-			return nil, errors.New("User already exists")
+			return nil, errs.ErrUserAlreadyExists
 		}
 	}
 
@@ -62,5 +62,5 @@ func (r *InMemoryRepository) DeleteUser(id string) error {
 			return nil
 		}
 	}
-	return errors.New("User not found")
+	return errs.ErrUserNotFound
 }
