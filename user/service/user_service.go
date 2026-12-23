@@ -4,7 +4,9 @@ import (
 	"errors"
 	user_dtos "go-project-management/user/dtos"
 	userInterface "go-project-management/user/interface"
+	"go-project-management/user/model"
 	"go-project-management/utils"
+	"time"
 )
 
 type UserService struct {
@@ -27,10 +29,24 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 	if err != nil {
 		return nil, errors.New("failed to hash password")
 	}
-	user.Password = hashedPassword
+	now := time.Now()
+
+	newUid, err := utils.GenerateNewUID()
+	if err != nil {
+		return nil, err
+	}
+
+	userModel := model.UserModel{
+		Id:             newUid,
+		Email:          user.Email,
+		Name:           user.Name,
+		HashedPassword: hashedPassword,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+	}
 
 	// Call repository
-	data, err := u.userInterface.CreateUser(user)
+	data, err := u.userInterface.CreateUser(&userModel)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +79,7 @@ func (u *UserService) LoginUser(req *user_dtos.UserLoginRequest) (*user_dtos.Use
 		return nil, errors.New("invalid email or password")
 	}
 
-	if err := utils.ComparePassword(req.Password, existingUser.Password); err != nil {
+	if err := utils.ComparePassword(req.Password, existingUser.HashedPassword); err != nil {
 		return nil, errors.New("invalid email or password")
 	}
 

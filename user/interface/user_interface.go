@@ -1,7 +1,6 @@
 package userInterface
 
 import (
-	user_dtos "go-project-management/user/dtos"
 	model "go-project-management/user/model"
 )
 
@@ -10,7 +9,7 @@ type UserRepositoryInterface interface {
 
 	FindUserByEmail(email string) (*model.UserModel, error)
 
-	CreateUser(user *user_dtos.UserCreateRequest) (*model.UserModel, error)
+	CreateUser(user *model.UserModel) (*model.UserModel, error)
 
 	// UpdateUser(user *user_dtos.UserCreateRequest) (*model.UserModel, error)
 
