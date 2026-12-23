@@ -17,7 +17,7 @@ type JWTClaims struct {
 func getJWTSecret() []byte {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
-		secret = "dev-secret-change-in-production"
+		panic("JWT Secret key is not set in the environment variables")
 	}
 	return []byte(secret)
 }
