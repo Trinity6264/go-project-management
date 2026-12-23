@@ -1,26 +1,18 @@
-package main
+package httpserver
 
 import (
-	"fmt"
-	"go-project-management/user/controller"
-	"go-project-management/user/repository"
-	"go-project-management/user/service"
+	"go-project-management/internal/user/controller"
+	"go-project-management/internal/user/repository"
+	"go-project-management/internal/user/service"
 	"net/http"
-	"os"
 
 	"github.com/danielkov/gin-helmet/ginhelmet"
 	"github.com/gin-gonic/gin"
-	"github.com/joho/godotenv"
 )
 
-func main() {
-	if err := godotenv.Load(); err != nil {
-		panic("Failed to load environment variables: " + err.Error())
-	}
-
+// NewRouter builds and configures the Gin HTTP router.
+func NewRouter() *gin.Engine {
 	router := gin.Default()
-
-	// helmet middleware
 	router.Use(ginhelmet.Default())
 
 	inMemoryRepo := repository.NewInMemoryRepository()
@@ -39,11 +31,5 @@ func main() {
 		})
 	})
 
-	port := os.Getenv("PORT")
-
-	fmt.Printf(":%s", port)
-
-	if err := router.Run(":" + port); err != nil {
-		panic(err)
-	}
+	return router
 }

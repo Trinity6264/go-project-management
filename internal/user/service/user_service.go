@@ -2,11 +2,12 @@ package service
 
 import (
 	"errors"
-	user_dtos "go-project-management/user/dtos"
-	"go-project-management/user/errs"
-	userInterface "go-project-management/user/interface"
-	"go-project-management/user/model"
-	"go-project-management/utils"
+	"go-project-management/internal/auth"
+	"go-project-management/internal/shared"
+	user_dtos "go-project-management/internal/user/dtos"
+	"go-project-management/internal/user/errs"
+	userInterface "go-project-management/internal/user/interface"
+	"go-project-management/internal/user/model"
 	"strings"
 	"time"
 )
@@ -27,13 +28,13 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 	}
 
 	// Hash password
-	hashedPassword, err := utils.HashedPassword(user.Password)
+	hashedPassword, err := auth.HashedPassword(user.Password)
 	if err != nil {
 		return nil, errors.New("failed to hash password")
 	}
 	now := time.Now()
 
-	newUid, err := utils.GenerateNewUID()
+	newUid, err := shared.GenerateNewUID()
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +55,7 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 	}
 
 	// Generate JWT
-	token, err := utils.GenerateJWT(data.Id, data.Email)
+	token, err := auth.GenerateJWT(data.Id, data.Email)
 	if err != nil {
 		return nil, errors.New("failed to generate token")
 	}
@@ -84,11 +85,11 @@ func (u *UserService) LoginUser(req *user_dtos.UserLoginRequest) (*user_dtos.Use
 		return nil, err
 	}
 
-	if err := utils.ComparePassword(req.Password, existingUser.HashedPassword); err != nil {
+	if err := auth.ComparePassword(req.Password, existingUser.HashedPassword); err != nil {
 		return nil, errs.ErrInvalidCredentials
 	}
 
-	token, err := utils.GenerateJWT(existingUser.Id, existingUser.Email)
+	token, err := auth.GenerateJWT(existingUser.Id, existingUser.Email)
 	if err != nil {
 		return nil, errors.New("failed to generate token")
 	}

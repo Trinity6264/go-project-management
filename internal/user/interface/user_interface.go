@@ -1,7 +1,7 @@
 package userInterface
 
 import (
-	model "go-project-management/user/model"
+	model "go-project-management/internal/user/model"
 )
 
 type UserRepositoryInterface interface {

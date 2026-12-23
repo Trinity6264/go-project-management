@@ -2,9 +2,9 @@ package controller
 
 import (
 	"errors"
-	user_dtos "go-project-management/user/dtos"
-	"go-project-management/user/errs"
-	"go-project-management/user/service"
+	user_dtos "go-project-management/internal/user/dtos"
+	"go-project-management/internal/user/errs"
+	"go-project-management/internal/user/service"
 	"net/http"
 	"reflect"
 	"strings"
