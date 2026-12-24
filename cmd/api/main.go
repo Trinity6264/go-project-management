@@ -15,8 +15,6 @@ import (
 	"time"
 )
 
-	
-
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
@@ -34,7 +32,7 @@ func main() {
 
 	userRepo := repository.NewPostgresRepository(pool)
 
-	router := httpserver.NewRouter(userRepo)
+	router := httpserver.NewRouter(userRepo, pool)
 
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Printf("listening on %s", addr)

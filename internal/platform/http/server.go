@@ -9,10 +9,11 @@ import (
 
 	"github.com/danielkov/gin-helmet/ginhelmet"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // NewRouter builds and configures the Gin HTTP router.
-func NewRouter(userRepo userInterface.UserRepositoryInterface) *gin.Engine {
+func NewRouter(userRepo userInterface.UserRepositoryInterface, pool *pgxpool.Pool) *gin.Engine {
 	router := gin.Default()
 	router.Use(ginhelmet.Default())
 
@@ -31,6 +32,18 @@ func NewRouter(userRepo userInterface.UserRepositoryInterface) *gin.Engine {
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {
+		if pool == nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "db is not running",
+			})
+			return
+		}
+		if err := pool.Ping(ctx); err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "db is not running",
+			})
+			return
+		}
 		ctx.JSON(http.StatusOK, gin.H{
 			"message": "ok",
 		})

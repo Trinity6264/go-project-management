@@ -102,9 +102,12 @@ func (r *PostgresRepository) UpdateUser(ctx context.Context, user *model.User) e
 
 func (r *PostgresRepository) DeleteUser(ctx context.Context, id string) error {
 	query := `DELETE FROM users WHERE id = $1`
-	_, err := r.pool.Exec(ctx, query, id)
+	command, err := r.pool.Exec(ctx, query, id)
 	if err != nil {
 		return err
+	}
+	if command.RowsAffected() == 0 {
+		return errs.ErrUserNotFound
 	}
 	return nil
 }

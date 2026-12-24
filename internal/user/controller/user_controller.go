@@ -56,7 +56,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 func (c *UserController) GetUserProfile(ctx *gin.Context) {
 
 	// extract user id from jwt token
-	userId := ctx.MustGet("user_id").(string)
+	userId := ctx.GetString("user_id")
 
 	if userId == "" {
 		ctx.JSON(http.StatusUnauthorized, gin.H{"message": "UnAuthorized to access this resource"})
@@ -75,7 +75,7 @@ func (c *UserController) GetUserProfile(ctx *gin.Context) {
 // email
 func (c *UserController) GetUserByEmail(ctx *gin.Context) {
 	// extract user id from jwt token
-	userId := ctx.MustGet("user_id").(string)
+	userId := ctx.GetString("user_id")
 
 	if userId == "" {
 		ctx.JSON(http.StatusUnauthorized, gin.H{"message": "UnAuthorized to access this resource"})
@@ -100,7 +100,7 @@ func (c *UserController) GetUserByEmail(ctx *gin.Context) {
 // delete
 func (c *UserController) DeleteUser(ctx *gin.Context) {
 	// extract user id from jwt token
-	userId := ctx.MustGet("user_id").(string)
+	userId := ctx.GetString("user_id")
 
 	if userId == "" {
 		ctx.JSON(http.StatusUnauthorized, gin.H{"message": "UnAuthorized to access this resource"})
