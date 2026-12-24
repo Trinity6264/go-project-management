@@ -2,7 +2,7 @@ package httpserver
 
 import (
 	"go-project-management/internal/user/controller"
-	"go-project-management/internal/user/repository"
+	userInterface "go-project-management/internal/user/interface"
 	"go-project-management/internal/user/service"
 	"net/http"
 
@@ -11,12 +11,11 @@ import (
 )
 
 // NewRouter builds and configures the Gin HTTP router.
-func NewRouter() *gin.Engine {
+func NewRouter(userRepo userInterface.UserRepositoryInterface) *gin.Engine {
 	router := gin.Default()
 	router.Use(ginhelmet.Default())
 
-	inMemoryRepo := repository.NewInMemoryRepository()
-	userService := service.NewUserService(inMemoryRepo)
+	userService := service.NewUserService(userRepo)
 	userController := controller.NewUserController(userService)
 
 	userGroup := router.Group("/api/v1/users")

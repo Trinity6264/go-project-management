@@ -28,7 +28,7 @@ func (c *UserController) Register(ctx *gin.Context) {
 		return
 	}
 
-	res, err := c.userService.CreateUser(&req)
+	res, err := c.userService.CreateUser(ctx, &req)
 	if err != nil {
 		writeServiceError(ctx, err)
 		return
@@ -44,7 +44,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 		return
 	}
 
-	res, err := c.userService.LoginUser(&req)
+	res, err := c.userService.LoginUser(ctx, &req)
 	if err != nil {
 		writeServiceError(ctx, err)
 		return

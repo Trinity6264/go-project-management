@@ -35,7 +35,7 @@ func (r *PostgresRepository) CreateUser(ctx context.Context, user *model.User) e
 	return nil
 }
 
-func (r *PostgresRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
+func (r *PostgresRepository) FindUserByEmail(ctx context.Context, email string) (*model.User, error) {
 	var u model.User
 
 	// Use QueryRow for a single result
@@ -75,7 +75,7 @@ func (r *PostgresRepository) GetAllUsers(ctx context.Context) ([]model.User, err
 	return users, nil
 }
 
-func (r *PostgresRepository) GetUserById(ctx context.Context, id string) (*model.User, error) {
+func (r *PostgresRepository) FindUserById(ctx context.Context, id string) (*model.User, error) {
 	var u model.User
 
 	err := r.pool.QueryRow(ctx, "SELECT id, email, name, hashed_password, created_at, updated_at FROM users WHERE id = $1", id).
