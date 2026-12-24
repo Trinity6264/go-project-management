@@ -27,7 +27,7 @@ func (r *PostgresRepository) CreateUser(ctx context.Context, user *model.User) e
 	query := `INSERT INTO users (id, email, name, hashed_password, created_at, updated_at) VALUES ($1, $2, $3, $4, NOW(), NOW())`
 	_, err := r.pool.Exec(ctx, query, user.ID, user.Email, user.Name, user.HashedPassword)
 	if err != nil {
-		if errors.As(err, &pgErr) && pgErr.Code == "2305" {
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return errs.ErrUserAlreadyExists
 		}
 		return fmt.Errorf("failed to create user: %w", err)
