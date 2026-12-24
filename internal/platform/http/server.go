@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"go-project-management/internal/auth"
 	"go-project-management/internal/user/controller"
 	userInterface "go-project-management/internal/user/interface"
 	"go-project-management/internal/user/service"
@@ -22,9 +23,12 @@ func NewRouter(userRepo userInterface.UserRepositoryInterface) *gin.Engine {
 	{
 		userGroup.POST("/register", userController.Register)
 		userGroup.POST("/login", userController.Login)
+
+		// protected routes
+		userGroup.Use(auth.AuthRequired())
 		userGroup.GET("/:id", userController.GetUserProfile)
 		userGroup.GET("/", userController.GetUserByEmail)
-		userGroup.DELETE("/:id", userController.DeleteUser)
+		userGroup.DELETE("/", userController.DeleteUser)
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {
