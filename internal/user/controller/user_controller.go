@@ -53,6 +53,23 @@ func (c *UserController) Login(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, res)
 }
 
+func (c *UserController) GetUserProfile(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"message": "user id is required"})
+		return
+	}
+	
+	res, err := c.userService.FindUserById(ctx, id)
+	if err != nil {
+		writeServiceError(ctx, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, res)
+}
+
 func writeServiceError(ctx *gin.Context, err error) {
 	switch {
 	case errors.Is(err, errs.ErrValidation):
