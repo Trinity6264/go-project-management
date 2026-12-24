@@ -70,6 +70,24 @@ func (c *UserController) GetUserProfile(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, res)
 }
 
+// email
+func (c *UserController) GetUserByEmail(ctx *gin.Context) {
+	email := ctx.Query("email")
+
+	if email == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"message": "user email is required"})
+		return
+	}
+
+	res, err := c.userService.FindUserByEmail(ctx, email)
+	if err != nil {
+		writeServiceError(ctx, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, res)
+}
+
 func writeServiceError(ctx *gin.Context, err error) {
 	switch {
 	case errors.Is(err, errs.ErrValidation):

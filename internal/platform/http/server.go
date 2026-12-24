@@ -23,6 +23,7 @@ func NewRouter(userRepo userInterface.UserRepositoryInterface) *gin.Engine {
 		userGroup.POST("/register", userController.Register)
 		userGroup.POST("/login", userController.Login)
 		userGroup.GET("/:id", userController.GetUserProfile)
+		userGroup.GET("/", userController.GetUserByEmail)
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {
