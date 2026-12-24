@@ -63,14 +63,7 @@ func (c *UserController) GetUserProfile(ctx *gin.Context) {
 		return
 	}
 
-	id := ctx.Param("id")
-
-	if id == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"message": "user id is required"})
-		return
-	}
-
-	res, err := c.userService.FindUserById(ctx, id)
+	res, err := c.userService.FindUserById(ctx, userId)
 	if err != nil {
 		writeServiceError(ctx, err)
 		return

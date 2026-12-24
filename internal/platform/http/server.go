@@ -26,9 +26,8 @@ func NewRouter(userRepo userInterface.UserRepositoryInterface) *gin.Engine {
 
 		// protected routes
 		userGroup.Use(auth.AuthRequired())
-		userGroup.GET("/:id", userController.GetUserProfile)
-		userGroup.GET("/", userController.GetUserByEmail)
-		userGroup.DELETE("/", userController.DeleteUser)
+		userGroup.GET("/me", userController.GetUserProfile)
+		userGroup.DELETE("/me", userController.DeleteUser)
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {
