@@ -2,8 +2,8 @@ package model
 
 import "time"
 
-type UserModel struct {
-	Id             string    `json:"id"`
+type User struct {
+	ID             string    `json:"id"`
 	Email          string    `json:"email"`
 	Name           string    `json:"name"`
 	CreatedAt      time.Time `json:"created_at"`

@@ -7,29 +7,29 @@ import (
 )
 
 type InMemoryRepository struct {
-	users []model.UserModel
+	users []model.User
 	mu    sync.RWMutex
 }
 
 func NewInMemoryRepository() *InMemoryRepository {
 	return &InMemoryRepository{
-		users: make([]model.UserModel, 0),
+		users: make([]model.User, 0),
 		mu:    sync.RWMutex{},
 	}
 }
 
-func (r *InMemoryRepository) FindUserById(id string) (*model.UserModel, error) {
+func (r *InMemoryRepository) FindUserById(id string) (*model.User, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	for _, user := range r.users {
-		if user.Id == id {
+		if user.ID == id {
 			return &user, nil
 		}
 	}
 	return nil, errs.ErrUserNotFound
 }
 
-func (r *InMemoryRepository) FindUserByEmail(email string) (*model.UserModel, error) {
+func (r *InMemoryRepository) FindUserByEmail(email string) (*model.User, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	for _, user := range r.users {
@@ -40,7 +40,7 @@ func (r *InMemoryRepository) FindUserByEmail(email string) (*model.UserModel, er
 	return nil, errs.ErrUserNotFound
 }
 
-func (r *InMemoryRepository) CreateUser(user *model.UserModel) (*model.UserModel, error) {
+func (r *InMemoryRepository) CreateUser(user *model.User) (*model.User, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for _, existingUser := range r.users {
@@ -57,7 +57,7 @@ func (r *InMemoryRepository) DeleteUser(id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for i, user := range r.users {
-		if user.Id == id {
+		if user.ID == id {
 			r.users = append(r.users[:i], r.users[i+1:]...)
 			return nil
 		}

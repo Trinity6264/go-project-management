@@ -5,11 +5,11 @@ import (
 )
 
 type UserRepositoryInterface interface {
-	FindUserById(id string) (*model.UserModel, error)
+	FindUserById(id string) (*model.User, error)
 
-	FindUserByEmail(email string) (*model.UserModel, error)
+	FindUserByEmail(email string) (*model.User, error)
 
-	CreateUser(user *model.UserModel) (*model.UserModel, error)
+	CreateUser(user *model.User) (*model.User, error)
 
 	// UpdateUser(user *user_dtos.UserCreateRequest) (*model.UserModel, error)
 

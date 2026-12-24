@@ -39,8 +39,8 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 		return nil, err
 	}
 
-	userModel := model.UserModel{
-		Id:             newUid,
+	userModel := model.User{
+		ID:             newUid,
 		Email:          user.Email,
 		Name:           user.Name,
 		HashedPassword: hashedPassword,
@@ -55,14 +55,14 @@ func (u *UserService) CreateUser(user *user_dtos.UserCreateRequest) (*user_dtos.
 	}
 
 	// Generate JWT
-	token, err := auth.GenerateJWT(data.Id, data.Email)
+	token, err := auth.GenerateJWT(data.ID, data.Email)
 	if err != nil {
 		return nil, errors.New("failed to generate token")
 	}
 
 	userLoginResponse := user_dtos.UserLoginResponse{
 		Email:     data.Email,
-		Id:        data.Id,
+		Id:        data.ID,
 		Name:      data.Name,
 		CreatedAt: data.CreatedAt,
 		UpdatedAt: data.UpdatedAt,
@@ -89,13 +89,13 @@ func (u *UserService) LoginUser(req *user_dtos.UserLoginRequest) (*user_dtos.Use
 		return nil, errs.ErrInvalidCredentials
 	}
 
-	token, err := auth.GenerateJWT(existingUser.Id, existingUser.Email)
+	token, err := auth.GenerateJWT(existingUser.ID, existingUser.Email)
 	if err != nil {
 		return nil, errors.New("failed to generate token")
 	}
 
 	return &user_dtos.UserLoginResponse{
-		Id:        existingUser.Id,
+		Id:        existingUser.ID,
 		Email:     existingUser.Email,
 		Name:      existingUser.Name,
 		Token:     token,
@@ -110,7 +110,7 @@ func (u *UserService) FindUserById(id string) (*user_dtos.UserResponse, error) {
 		return nil, err
 	}
 	return &user_dtos.UserResponse{
-		Id:        data.Id,
+		Id:        data.ID,
 		Email:     data.Email,
 		Name:      data.Name,
 		CreatedAt: data.CreatedAt,
@@ -124,7 +124,7 @@ func (u *UserService) FindUserByEmail(email string) (*user_dtos.UserResponse, er
 		return nil, err
 	}
 	return &user_dtos.UserResponse{
-		Id:        data.Id,
+		Id:        data.ID,
 		Email:     data.Email,
 		Name:      data.Name,
 		CreatedAt: data.CreatedAt,

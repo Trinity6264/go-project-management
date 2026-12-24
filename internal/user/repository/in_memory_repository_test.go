@@ -13,8 +13,8 @@ import (
 func TestInMemoryRepository_CRUD(t *testing.T) {
 	repo := NewInMemoryRepository()
 	now := time.Now()
-	user := &model.UserModel{
-		Id:             "u-1",
+	user := &model.User{
+		ID:             "u-1",
 		Email:          "alex@example.com",
 		Name:           "Alex",
 		HashedPassword: "hashed-password",
@@ -26,8 +26,8 @@ func TestInMemoryRepository_CRUD(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected no error creating user, got %v", err)
 	}
-	if created.Id != "u-1" {
-		t.Fatalf("expected Id u-1, got %s", created.Id)
+	if created.ID != "u-1" {
+		t.Fatalf("expected Id u-1, got %s", created.ID)
 	}
 
 	// Duplicate email should return ErrUserAlreadyExists
@@ -41,7 +41,7 @@ func TestInMemoryRepository_CRUD(t *testing.T) {
 		t.Fatalf("expected to find user by ID, got %+v, err=%v", byID, err)
 	}
 	byEmail, err := repo.FindUserByEmail("alex@example.com")
-	if err != nil || byEmail.Id != "u-1" {
+	if err != nil || byEmail.ID != "u-1" {
 		t.Fatalf("expected to find user by email, got %+v, err=%v", byEmail, err)
 	}
 
@@ -66,8 +66,8 @@ func TestInMemoryRepository_ConcurrentAccess(t *testing.T) {
 		go func(n int) {
 			defer wg.Done()
 			now := time.Now()
-			u := &model.UserModel{
-				Id:        fmt.Sprintf("id-%d", n),
+			u := &model.User{
+				ID:        fmt.Sprintf("id-%d", n),
 				Email:     fmt.Sprintf("user%d@example.com", n),
 				Name:      "User",
 				CreatedAt: now,
