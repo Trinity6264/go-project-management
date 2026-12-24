@@ -88,6 +88,24 @@ func (c *UserController) GetUserByEmail(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, res)
 }
 
+// delete 
+func (c *UserController) DeleteUser(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"message": "user id is required"})
+		return
+	}
+
+	err := c.userService.DeleteUser(ctx, id)
+	if err != nil {
+		writeServiceError(ctx, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "user deleted successfully"})
+}
+
 func writeServiceError(ctx *gin.Context, err error) {
 	switch {
 	case errors.Is(err, errs.ErrValidation):
