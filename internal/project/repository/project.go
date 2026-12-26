@@ -106,6 +106,9 @@ func (r *ProjectRepository) DeleteProject(ctx context.Context, id string) error 
 		return err
 	}
 
+	// rows affect count
+	
+
 	defer rows.Close()
 
 	return nil
