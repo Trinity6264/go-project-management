@@ -39,8 +39,8 @@ func (r *ProjectService) CreateProject(ctx context.Context, project *dtos.Create
 	return pro, nil
 }
 
-func (r *ProjectService) GetAllProjects(ctx context.Context, projectId string) ([]dtos.CreateProjectResponse, error) {
-	projectResponse, err := r.ProjectInterface.GetAllProjects(ctx, projectId)
+func (r *ProjectService) GetAllProjects(ctx context.Context, userId string) ([]dtos.CreateProjectResponse, error) {
+	projectResponse, err := r.ProjectInterface.GetAllProjects(ctx, userId)
 	if err != nil {
 		return nil, err
 	}
