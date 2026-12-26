@@ -1,8 +1,7 @@
 package dtos
 
 import (
-	"fmt"
-	user_dtos "go-project-management/internal/user/dtos"
+	"go-project-management/internal/shared/errs"
 	"strings"
 	"time"
 )
@@ -19,20 +18,20 @@ type CreateProjectRequest struct {
 }
 
 type CreateProjectResponse struct {
-	ID          string                 `json:"id"`
-	Title       string                 `json:"title"`
-	Description string                 `json:"description"`
-	Status      string                 `json:"status"`
-	CreatedBy   user_dtos.UserResponse `json:"created_by"`
-	CreatedAt   time.Time              `json:"created_at"`
-	UpdatedAt   time.Time              `json:"updated_at"`
+	ID          string    `json:"id"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	Status      string    `json:"status"`
+	CreatedBy   string    `json:"created_by"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 // validate input struct
 func (req *CreateProjectRequest) Validate() error {
 	req.Title = strings.TrimSpace(req.Title)
-	if req.Title == "" {
-		return fmt.Errorf("title is required")
+	if strings.TrimSpace(req.Title) == "" {
+		return errs.ErrValidation
 	}
 	return nil
 }
