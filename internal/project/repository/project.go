@@ -60,11 +60,11 @@ func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) (
 	return projects, nil
 }
 
-func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string) (*model.Project, error) {
-	query := `SELECT id, title, description, status, created_by, created_at, updated_at FROM projects where id = $1`
+func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string, userId string) (*model.Project, error) {
+	query := `SELECT id, title, description, status, created_by, created_at, updated_at FROM projects where id = $1 AND created_by = $2`
 	var project model.Project
 
-	err := r.pool.QueryRow(ctx, query, id).Scan(&project.ID, &project.Title, &project.Description, &project.Status, &project.CreatedBy, &project.CreatedAt, &project.UpdatedAt)
+	err := r.pool.QueryRow(ctx, query, id, userId).Scan(&project.ID, &project.Title, &project.Description, &project.Status, &project.CreatedBy, &project.CreatedAt, &project.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound
@@ -75,8 +75,8 @@ func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string) (*mod
 	return &project, nil
 }
 
-func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest) (*model.Project, error) {
-	query := `UPDATE projects SET title = $1, description = $2, status = $3, updated_at = NOW() WHERE id = $4 RETURNING id, title, description, status, created_by, created_at, updated_at`
+func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest, userId string) (*model.Project, error) {
+	query := `UPDATE projects SET title = $1, description = $2, status = $3, updated_at = NOW() WHERE id = $4 AND created_by = $5 RETURNING id, title, description, status, created_by, created_at, updated_at`
 
 	var pro model.Project
 	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", id).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
@@ -90,10 +90,10 @@ func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, projec
 	return &pro, nil
 }
 
-func (r *ProjectRepository) DeleteProject(ctx context.Context, id string) error {
-	query := `DELETE FROM projects WHERE id = $1`
+func (r *ProjectRepository) DeleteProject(ctx context.Context, id string, userId string) error {
+	query := `DELETE FROM projects WHERE id = $1 AND created_by = $2`
 
-	rows, err := r.pool.Exec(ctx, query, id)
+	rows, err := r.pool.Exec(ctx, query, id, userId)
 	if err != nil {
 		return err
 	}
