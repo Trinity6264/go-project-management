@@ -13,11 +13,11 @@ import (
 )
 
 // NewRouter builds and configures the Gin HTTP router.
-func NewRouter(userRepo userInterface.UserRepositoryInterface, pool *pgxpool.Pool) *gin.Engine {
+func NewRouter(userRepo userInterface.UserRepositoryInterface, pool *pgxpool.Pool, jwtSecret string) *gin.Engine {
 	router := gin.Default()
 	router.Use(ginhelmet.Default())
 
-	userService := service.NewUserService(userRepo)
+	userService := service.NewUserService(userRepo, jwtSecret)
 	userController := controller.NewUserController(userService)
 
 	userGroup := router.Group("/api/v1/users")
@@ -26,7 +26,7 @@ func NewRouter(userRepo userInterface.UserRepositoryInterface, pool *pgxpool.Poo
 		userGroup.POST("/login", userController.Login)
 
 		// protected routes
-		userGroup.Use(auth.AuthRequired())
+		userGroup.Use(auth.AuthRequired(jwtSecret))
 		userGroup.GET("/me", userController.GetUserProfile)
 		userGroup.DELETE("/me", userController.DeleteUser)
 	}

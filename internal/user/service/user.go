@@ -15,10 +15,11 @@ import (
 
 type UserService struct {
 	userInterface userInterface.UserRepositoryInterface
+	jwtSecret     string
 }
 
-func NewUserService(userInterface userInterface.UserRepositoryInterface) *UserService {
-	return &UserService{userInterface: userInterface}
+func NewUserService(userInterface userInterface.UserRepositoryInterface, jwtSecret string) *UserService {
+	return &UserService{userInterface: userInterface, jwtSecret: jwtSecret}
 }
 
 func (u *UserService) CreateUser(ctx context.Context, user *user_dtos.UserCreateRequest) (*user_dtos.UserLoginResponse, error) {
@@ -56,7 +57,7 @@ func (u *UserService) CreateUser(ctx context.Context, user *user_dtos.UserCreate
 	}
 
 	// Generate JWT
-	token, err := auth.GenerateJWT(userModel.ID, userModel.Email)
+	token, err := auth.GenerateJWT(userModel.ID, userModel.Email, u.jwtSecret)
 	if err != nil {
 		return nil, errors.New("failed to generate token")
 	}
@@ -90,7 +91,7 @@ func (u *UserService) LoginUser(ctx context.Context, req *user_dtos.UserLoginReq
 		return nil, errs.ErrInvalidCredentials
 	}
 
-	token, err := auth.GenerateJWT(existingUser.ID, existingUser.Email)
+	token, err := auth.GenerateJWT(existingUser.ID, existingUser.Email, u.jwtSecret)
 	if err != nil {
 		return nil, errors.New("failed to generate token")
 	}

@@ -32,7 +32,7 @@ func main() {
 
 	userRepo := repository.NewPostgresRepository(pool)
 
-	router := httpserver.NewRouter(userRepo, pool)
+	router := httpserver.NewRouter(userRepo, pool, cfg.JWTSecret)
 
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Printf("listening on %s", addr)

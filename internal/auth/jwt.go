@@ -2,7 +2,6 @@ package auth
 
 import (
 	"errors"
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -14,16 +13,11 @@ type JWTClaims struct {
 	jwt.RegisteredClaims
 }
 
-func getJWTSecret() []byte {
-	secret := os.Getenv("JWT_SECRET")
-	if secret == "" {
-		panic("JWT Secret key is not set in the environment variables")
-	}
-	return []byte(secret)
-}
-
 // GenerateJWT creates a signed HS256 JWT valid for 24 hours.
-func GenerateJWT(userID, email string) (string, error) {
+func GenerateJWT(userID, email, secret string) (string, error) {
+	if secret == "" {
+		return "", errors.New("jwt secret is not set")
+	}
 	now := time.Now()
 	claims := JWTClaims{
 		UserID: userID,
@@ -36,16 +30,19 @@ func GenerateJWT(userID, email string) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(getJWTSecret())
+	return token.SignedString([]byte(secret))
 }
 
 // VerifyJWT parses and validates an HS256 JWT and returns its claims.
-func VerifyJWT(tokenString string) (*JWTClaims, error) {
+func VerifyJWT(tokenString, secret string) (*JWTClaims, error) {
+	if secret == "" {
+		return nil, errors.New("jwt secret is not set")
+	}
 	token, err := jwt.ParseWithClaims(tokenString, &JWTClaims{}, func(t *jwt.Token) (any, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, errors.New("unexpected signing method")
 		}
-		return getJWTSecret(), nil
+		return []byte(secret), nil
 	})
 	if err != nil {
 		return nil, err

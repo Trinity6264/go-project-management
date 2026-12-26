@@ -26,14 +26,18 @@ func TestHashedPasswordAndComparePassword(t *testing.T) {
 }
 
 func TestGenerateAndVerifyJWT(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret-key")
+	const secret = "test-secret-key"
 
-	token, err := GenerateJWT("user-123", "alex@example.com")
+	if _, err := GenerateJWT("user-123", "alex@example.com", ""); err == nil {
+		t.Fatal("expected empty secret to return error")
+	}
+
+	token, err := GenerateJWT("user-123", "alex@example.com", secret)
 	if err != nil {
 		t.Fatalf("expected no error generating JWT, got %v", err)
 	}
 
-	claims, err := VerifyJWT(token)
+	claims, err := VerifyJWT(token, secret)
 	if err != nil {
 		t.Fatalf("expected no error verifying JWT, got %v", err)
 	}
@@ -41,22 +45,22 @@ func TestGenerateAndVerifyJWT(t *testing.T) {
 		t.Fatalf("unexpected claims: %+v", claims)
 	}
 
-	if _, err := VerifyJWT(token + "tampered"); err == nil {
+	if _, err := VerifyJWT(token+"tampered", secret); err == nil {
 		t.Fatal("expected tampered token to fail verification")
 	}
 }
 
 func TestAuthRequiredMiddleware(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	t.Setenv("JWT_SECRET", "test-secret-key")
+	const secret = "test-secret-key"
 
-	token, err := GenerateJWT("user-123", "alex@example.com")
+	token, err := GenerateJWT("user-123", "alex@example.com", secret)
 	if err != nil {
 		t.Fatalf("failed to generate token: %v", err)
 	}
 
 	router := gin.New()
-	router.GET("/protected", AuthRequired(), func(ctx *gin.Context) {
+	router.GET("/protected", AuthRequired(secret), func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{
 			"user_id": ctx.GetString("user_id"),
 			"email":   ctx.GetString("email"),
