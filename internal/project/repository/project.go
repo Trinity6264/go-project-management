@@ -79,7 +79,7 @@ func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, projec
 	query := `UPDATE projects SET title = $1, description = $2, status = $3, updated_at = NOW() WHERE id = $4 AND created_by = $5 RETURNING id, title, description, status, created_by, created_at, updated_at`
 
 	var pro model.Project
-	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", id).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", id, userId).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound
@@ -104,4 +104,17 @@ func (r *ProjectRepository) DeleteProject(ctx context.Context, id string, userId
 	}
 
 	return nil
+}
+
+func (r *ProjectRepository) UpdateProjectStatus(ctx context.Context, id string, status string, userId string) (*model.Project, error) {
+	query := `UPDATE projects SET status = $1, updated_at = NOW() WHERE id = $2 AND created_by = $3 RETURNING id, title, description, status, created_by, created_at, updated_at`
+	var pro model.Project
+	err := r.pool.QueryRow(ctx, query, status, id, userId).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errs.ErrProjectNotFound
+		}
+		return nil, err
+	}
+	return &pro, nil
 }

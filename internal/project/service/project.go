@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"go-project-management/internal/project/dtos"
 	"go-project-management/internal/project/interfaces"
 )
@@ -55,8 +56,8 @@ func (r *ProjectService) GetAllProjects(ctx context.Context, projectId string) (
 	return projects, nil
 }
 
-func (r *ProjectService) GetProjectByID(ctx context.Context, id string) (*dtos.CreateProjectResponse, error) {
-	projectResponse, err := r.ProjectInterface.GetProjectByID(ctx, id)
+func (r *ProjectService) GetProjectByID(ctx context.Context, id string, userId string) (*dtos.CreateProjectResponse, error) {
+	projectResponse, err := r.ProjectInterface.GetProjectByID(ctx, id, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -95,4 +96,36 @@ func (r *ProjectService) UpdateProject(ctx context.Context, id string, project *
 
 func (r *ProjectService) DeleteProject(ctx context.Context, id string, userId string) error {
 	return r.ProjectInterface.DeleteProject(ctx, id, userId)
+}
+
+func (r *ProjectService) UpdateProjectStatus(ctx context.Context, id string, status string, userId string) (*dtos.CreateProjectResponse, error) {
+
+	validStatus := []string{"active", "archived", "completed"}
+
+	if status == "" {
+		return nil, errors.New("status is required")
+	}
+
+
+
+	for _, s := range validStatus {
+		if s == status {
+			break
+		}
+	}
+
+	projectResponse, err := r.ProjectInterface.UpdateProjectStatus(ctx, id, status, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	pro := &dtos.CreateProjectResponse{
+		ID:          projectResponse.ID,
+		Title:       projectResponse.Title,
+		Description: projectResponse.Description,
+		Status:      projectResponse.Status,
+		CreatedAt:   projectResponse.CreatedAt,
+		UpdatedAt:   projectResponse.UpdatedAt,
+	}
+	return pro, nil
 }
