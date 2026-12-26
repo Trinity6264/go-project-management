@@ -2,10 +2,12 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"go-project-management/internal/project/dtos"
 	"go-project-management/internal/project/model"
 	"go-project-management/internal/shared/errs"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -25,7 +27,7 @@ func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.Cre
 
 	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, project.Status, project.CreatedBy).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
-	
+
 		return nil, err
 	}
 
@@ -56,19 +58,14 @@ func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) (
 
 func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string) (*model.Project, error) {
 	query := `SELECT id, title, description, status, created_by, created_at, updated_at FROM projects where id = $1`
-
-	rows, err := r.pool.Query(ctx, query, id)
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
 	var project model.Project
-	for rows.Next() {
-		if err := rows.Scan(&project.ID, &project.Title, &project.Description, &project.Status, &project.CreatedBy, &project.CreatedAt, &project.UpdatedAt); err != nil {
-			return nil, err
+
+	err := r.pool.QueryRow(ctx, query, id).Scan(&project.ID, &project.Title, &project.Description, &project.Status, &project.CreatedBy, &project.CreatedAt, &project.UpdatedAt)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errs.ErrProjectNotFound
 		}
+		return nil, err
 	}
 
 	return &project, nil
@@ -77,18 +74,10 @@ func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string) (*mod
 func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest) (*model.Project, error) {
 	query := `UPDATE projects SET title = $1, description = $2, status = $3, updated_at = NOW() WHERE id = $4 RETURNING id, title, description, status, created_by, created_at, updated_at`
 
-	rows, err := r.pool.Query(ctx, query, project.Title, project.Description, project.Status, id)
+	var pro model.Project
+	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, project.Status, id).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
 		return nil, err
-	}
-
-	defer rows.Close()
-
-	var pro model.Project
-	for rows.Next() {
-		if err := rows.Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt); err != nil {
-			return nil, err
-		}
 	}
 
 	return &pro, nil
