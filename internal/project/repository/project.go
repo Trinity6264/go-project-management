@@ -19,13 +19,13 @@ func NewProjectRepository(pool *pgxpool.Pool) *ProjectRepository {
 	return &ProjectRepository{pool: pool}
 }
 
-func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest) (*model.Project, error) {
+func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest, userID string) (*model.Project, error) {
 
 	var pro model.Project
 
 	query := `INSERT INTO projects (title, description, status, created_by) VALUES ($1, $2, $3, $4) RETURNING id, title, description, status, created_by, created_at, updated_at`
 
-	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, project.Status, project.CreatedBy).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", userID).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
 
 		return nil, err
@@ -79,7 +79,7 @@ func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, projec
 	query := `UPDATE projects SET title = $1, description = $2, status = $3, updated_at = NOW() WHERE id = $4 RETURNING id, title, description, status, created_by, created_at, updated_at`
 
 	var pro model.Project
-	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, project.Status, id).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", id).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound

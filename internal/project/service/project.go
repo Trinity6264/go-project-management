@@ -14,13 +14,13 @@ func NewProjectService(projectInterface interfaces.Project) *ProjectService {
 	return &ProjectService{ProjectInterface: projectInterface}
 }
 
-func (r *ProjectService) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest) (*dtos.CreateProjectResponse, error) {
+func (r *ProjectService) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest, userId string) (*dtos.CreateProjectResponse, error) {
 
 	if err := project.Validate(); err != nil {
 		return nil, err
 	}
 
-	projectResponse, err := r.ProjectInterface.CreateProject(ctx, project)
+	projectResponse, err := r.ProjectInterface.CreateProject(ctx, project, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -72,12 +72,12 @@ func (r *ProjectService) GetProjectByID(ctx context.Context, id string) (*dtos.C
 	return &project, nil
 }
 
-func (r *ProjectService) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest) (*dtos.CreateProjectResponse, error) {
+func (r *ProjectService) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest, userId string) (*dtos.CreateProjectResponse, error) {
 	if err := project.Validate(); err != nil {
 		return nil, err
 	}
 
-	projectResponse, err := r.ProjectInterface.UpdateProject(ctx, id, project)
+	projectResponse, err := r.ProjectInterface.UpdateProject(ctx, id, project, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -93,6 +93,6 @@ func (r *ProjectService) UpdateProject(ctx context.Context, id string, project *
 	return pro, nil
 }
 
-func (r *ProjectService) DeleteProject(ctx context.Context, id string) error {
-	return r.ProjectInterface.DeleteProject(ctx, id)
+func (r *ProjectService) DeleteProject(ctx context.Context, id string, userId string) error {
+	return r.ProjectInterface.DeleteProject(ctx, id, userId)
 }

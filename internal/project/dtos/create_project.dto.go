@@ -3,14 +3,19 @@ package dtos
 import (
 	"fmt"
 	user_dtos "go-project-management/internal/user/dtos"
+	"strings"
 	"time"
+)
+
+var (
+	Active    = "active"
+	Archived  = "archived"
+	Completed = "completed"
 )
 
 type CreateProjectRequest struct {
 	Title       string `json:"title" binding:"required"`
 	Description string `json:"description"`
-	Status      string `json:"status" binding:"required" default:"active"`
-	CreatedBy   string `json:"created_by" binding:"required"`
 }
 
 type CreateProjectResponse struct {
@@ -23,15 +28,11 @@ type CreateProjectResponse struct {
 	UpdatedAt   time.Time              `json:"updated_at"`
 }
 
-
 // validate input struct
-
 func (req *CreateProjectRequest) Validate() error {
+	req.Title = strings.TrimSpace(req.Title)
 	if req.Title == "" {
 		return fmt.Errorf("title is required")
-	}
-	if req.CreatedBy == "" {
-		return fmt.Errorf("Unauthorized, Please create an account to create a project")
 	}
 	return nil
 }
