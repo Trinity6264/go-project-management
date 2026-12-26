@@ -7,4 +7,5 @@ var (
 	ErrUserAlreadyExists  = errors.New("user already exists")
 	ErrInvalidCredentials = errors.New("invalid email or password")
 	ErrValidation         = errors.New("validation error")
+	ErrProjectNotFound    = errors.New("project not found")
 )
