@@ -3,12 +3,13 @@ package interfaces
 import (
 	"context"
 	"go-project-management/internal/project/dtos"
+	"go-project-management/internal/project/model"
 )
 
 type Project interface {
-	CreateProject(ctx context.Context, project *dtos.CreateProjectRequest) (*dtos.CreateProjectResponse, error)
-	GetAllProjects(ctx context.Context, projectId string) ([]dtos.CreateProjectResponse, error)
-	GetProjectByID(ctx context.Context, id string) (*dtos.CreateProjectResponse, error)
-	UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest) (*dtos.CreateProjectResponse, error)
+	CreateProject(ctx context.Context, project *dtos.CreateProjectRequest) (*model.Project, error)
+	GetAllProjects(ctx context.Context, projectId string) ([]model.Project, error)
+	GetProjectByID(ctx context.Context, id string) (*model.Project, error)
+	UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest) (*model.Project, error)
 	DeleteProject(ctx context.Context, id string) error
 }

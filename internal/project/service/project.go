@@ -15,11 +15,25 @@ func NewProjectService(projectInterface interfaces.Project) *ProjectService {
 }
 
 func (r *ProjectService) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest) (*dtos.CreateProjectResponse, error) {
+
+	if err := project.Validate(); err != nil {
+		return nil, err
+	}
+
 	projectResponse, err := r.ProjectInterface.CreateProject(ctx, project)
 	if err != nil {
 		return nil, err
 	}
-	return projectResponse, nil
+
+	pro := &dtos.CreateProjectResponse{
+		ID:          projectResponse.ID,
+		Title:       projectResponse.Title,
+		Description: projectResponse.Description,
+		Status:      projectResponse.Status,
+		CreatedAt:   projectResponse.CreatedAt,
+		UpdatedAt:   projectResponse.UpdatedAt,
+	}
+	return pro, nil
 }
 
 func (r *ProjectService) GetAllProjects(ctx context.Context, projectId string) ([]dtos.CreateProjectResponse, error) {
@@ -27,7 +41,18 @@ func (r *ProjectService) GetAllProjects(ctx context.Context, projectId string) (
 	if err != nil {
 		return nil, err
 	}
-	return projectResponse, nil
+	projects := make([]dtos.CreateProjectResponse, len(projectResponse))
+	for i, project := range projectResponse {
+		projects[i] = dtos.CreateProjectResponse{
+			ID:          project.ID,
+			Title:       project.Title,
+			Description: project.Description,
+			Status:      project.Status,
+			CreatedAt:   project.CreatedAt,
+			UpdatedAt:   project.UpdatedAt,
+		}
+	}
+	return projects, nil
 }
 
 func (r *ProjectService) GetProjectByID(ctx context.Context, id string) (*dtos.CreateProjectResponse, error) {
@@ -40,7 +65,6 @@ func (r *ProjectService) GetProjectByID(ctx context.Context, id string) (*dtos.C
 		Title:       projectResponse.Title,
 		Description: projectResponse.Description,
 		Status:      projectResponse.Status,
-		CreatedBy:   projectResponse.CreatedBy,
 		CreatedAt:   projectResponse.CreatedAt,
 		UpdatedAt:   projectResponse.UpdatedAt,
 	}
@@ -49,7 +73,24 @@ func (r *ProjectService) GetProjectByID(ctx context.Context, id string) (*dtos.C
 }
 
 func (r *ProjectService) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest) (*dtos.CreateProjectResponse, error) {
-	return r.ProjectInterface.UpdateProject(ctx, id, project)
+	if err := project.Validate(); err != nil {
+		return nil, err
+	}
+
+	projectResponse, err := r.ProjectInterface.UpdateProject(ctx, id, project)
+	if err != nil {
+		return nil, err
+	}
+
+	pro := &dtos.CreateProjectResponse{
+		ID:          projectResponse.ID,
+		Title:       projectResponse.Title,
+		Description: projectResponse.Description,
+		Status:      projectResponse.Status,
+		CreatedAt:   projectResponse.CreatedAt,
+		UpdatedAt:   projectResponse.UpdatedAt,
+	}
+	return pro, nil
 }
 
 func (r *ProjectService) DeleteProject(ctx context.Context, id string) error {
