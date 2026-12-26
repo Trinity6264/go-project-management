@@ -2,6 +2,9 @@ package httpserver
 
 import (
 	"go-project-management/internal/auth"
+	projectControllerPkg "go-project-management/internal/project/controller"
+	projectInterfaces "go-project-management/internal/project/interfaces"
+	projectServicePkg "go-project-management/internal/project/service"
 	"go-project-management/internal/user/controller"
 	userInterface "go-project-management/internal/user/interface"
 	"go-project-management/internal/user/service"
@@ -13,7 +16,12 @@ import (
 )
 
 // NewRouter builds and configures the Gin HTTP router.
-func NewRouter(userRepo userInterface.UserRepositoryInterface, pool *pgxpool.Pool, jwtSecret string) *gin.Engine {
+func NewRouter(
+	userRepo userInterface.UserRepositoryInterface,
+	projectRepo projectInterfaces.Project,
+	pool *pgxpool.Pool,
+	jwtSecret string,
+) *gin.Engine {
 	router := gin.Default()
 	router.Use(ginhelmet.Default())
 
@@ -29,6 +37,20 @@ func NewRouter(userRepo userInterface.UserRepositoryInterface, pool *pgxpool.Poo
 		userGroup.Use(auth.AuthRequired(jwtSecret))
 		userGroup.GET("/me", userController.GetUserProfile)
 		userGroup.DELETE("/me", userController.DeleteUser)
+	}
+
+	projectService := projectServicePkg.NewProjectService(projectRepo)
+	projectController := projectControllerPkg.NewProjectController(projectService)
+
+	projectGroup := router.Group("/api/v1/projects")
+	projectGroup.Use(auth.AuthRequired(jwtSecret))
+	{
+		projectGroup.POST("", projectController.CreateProject)
+		projectGroup.GET("", projectController.GetAllProjects)
+		projectGroup.GET("/:id", projectController.GetProjectByID)
+		projectGroup.PUT("/:id", projectController.UpdateProject)
+		projectGroup.PATCH("/:id/status", projectController.UpdateProjectStatus)
+		projectGroup.DELETE("/:id", projectController.DeleteProject)
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {

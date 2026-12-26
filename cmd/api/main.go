@@ -7,6 +7,7 @@ import (
 	"go-project-management/internal/config"
 	"go-project-management/internal/platform/database"
 	httpserver "go-project-management/internal/platform/http"
+	projectRepoPkg "go-project-management/internal/project/repository"
 	"go-project-management/internal/user/repository"
 	"log"
 	"net/http"
@@ -31,8 +32,9 @@ func main() {
 	defer pool.Close()
 
 	userRepo := repository.NewPostgresRepository(pool)
+	projectRepo := projectRepoPkg.NewProjectRepository(pool)
 
-	router := httpserver.NewRouter(userRepo, pool, cfg.JWTSecret)
+	router := httpserver.NewRouter(userRepo, projectRepo, pool, cfg.JWTSecret)
 
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Printf("listening on %s", addr)
