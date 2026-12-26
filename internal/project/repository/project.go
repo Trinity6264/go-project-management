@@ -4,7 +4,7 @@ import (
 	"context"
 	"go-project-management/internal/project/dtos"
 	"go-project-management/internal/project/model"
-	"go-project-management/internal/user/errs"
+	"go-project-management/internal/shared/errs"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

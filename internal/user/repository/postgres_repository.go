@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"go-project-management/internal/user/errs"
+	"go-project-management/internal/shared/errs"
 	"go-project-management/internal/user/model"
 
 	"github.com/jackc/pgx/v5"

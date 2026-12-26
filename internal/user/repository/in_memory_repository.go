@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"go-project-management/internal/user/errs"
+	"go-project-management/internal/shared/errs"
 	model "go-project-management/internal/user/model"
 	"sync"
 )

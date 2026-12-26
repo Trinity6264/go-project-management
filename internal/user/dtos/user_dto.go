@@ -2,7 +2,7 @@ package user_dtos
 
 import (
 	"fmt"
-	"go-project-management/internal/user/errs"
+	"go-project-management/internal/shared/errs"
 	"net/mail"
 	"strings"
 	"time"

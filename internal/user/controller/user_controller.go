@@ -2,8 +2,8 @@ package controller
 
 import (
 	"errors"
+	"go-project-management/internal/shared/errs"
 	user_dtos "go-project-management/internal/user/dtos"
-	"go-project-management/internal/user/errs"
 	"go-project-management/internal/user/service"
 	"net/http"
 	"reflect"

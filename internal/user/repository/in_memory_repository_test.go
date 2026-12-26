@@ -3,7 +3,7 @@ package repository
 import (
 	"errors"
 	"fmt"
-	"go-project-management/internal/user/errs"
+	"go-project-management/internal/shared/errs"
 	"go-project-management/internal/user/model"
 	"sync"
 	"testing"
