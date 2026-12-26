@@ -76,10 +76,10 @@ func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string, userI
 }
 
 func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest, userId string) (*model.Project, error) {
-	query := `UPDATE projects SET title = $1, description = $2, status = $3, updated_at = NOW() WHERE id = $4 AND created_by = $5 RETURNING id, title, description, status, created_by, created_at, updated_at`
+	query := `UPDATE projects SET title = $1, description = $2, updated_at = NOW() WHERE id = $3 AND created_by = $4 RETURNING id, title, description, status, created_by, created_at, updated_at`
 
 	var pro model.Project
-	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", id, userId).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, id, userId).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound

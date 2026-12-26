@@ -2,9 +2,11 @@ package service
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"go-project-management/internal/project/dtos"
 	"go-project-management/internal/project/interfaces"
+	"go-project-management/internal/shared/errs"
+	"slices"
 )
 
 type ProjectService struct {
@@ -100,18 +102,9 @@ func (r *ProjectService) DeleteProject(ctx context.Context, id string, userId st
 
 func (r *ProjectService) UpdateProjectStatus(ctx context.Context, id string, status string, userId string) (*dtos.CreateProjectResponse, error) {
 
-	validStatus := []string{"active", "archived", "completed"}
 
-	if status == "" {
-		return nil, errors.New("status is required")
-	}
-
-
-
-	for _, s := range validStatus {
-		if s == status {
-			break
-		}
+	if !slices.Contains([]string{dtos.Active, dtos.Archived, dtos.Completed}, status) {
+		return nil, fmt.Errorf("%w: invalid status", errs.ErrValidation)
 	}
 
 	projectResponse, err := r.ProjectInterface.UpdateProjectStatus(ctx, id, status, userId)
