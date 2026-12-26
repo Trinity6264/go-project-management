@@ -53,6 +53,10 @@ func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) (
 		projects = append(projects, project)
 	}
 
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
 	return projects, nil
 }
 
@@ -77,6 +81,9 @@ func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, projec
 	var pro model.Project
 	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, project.Status, id).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errs.ErrProjectNotFound
+		}
 		return nil, err
 	}
 
