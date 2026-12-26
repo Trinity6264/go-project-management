@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS users (
-    id              TEXT PRIMARY KEY,
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email           TEXT NOT NULL UNIQUE,
     name            TEXT NOT NULL,
     hashed_password TEXT NOT NULL,
