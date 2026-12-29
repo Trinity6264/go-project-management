@@ -52,7 +52,6 @@ func main() {
 	defer stop()
 
 	go func() {
-		log.Printf("listening on %s", addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("server error: %v", err)
 		}
