@@ -35,6 +35,7 @@ func (r *ProjectService) CreateProject(ctx context.Context, project *dtos.Create
 		Status:      projectResponse.Status,
 		CreatedAt:   projectResponse.CreatedAt,
 		UpdatedAt:   projectResponse.UpdatedAt,
+		CreatedBy:   userId,
 	}
 	return pro, nil
 }
@@ -53,6 +54,7 @@ func (r *ProjectService) GetAllProjects(ctx context.Context, userId string) ([]d
 			Status:      project.Status,
 			CreatedAt:   project.CreatedAt,
 			UpdatedAt:   project.UpdatedAt,
+			CreatedBy:   userId,
 		}
 	}
 	return projects, nil
@@ -70,6 +72,7 @@ func (r *ProjectService) GetProjectByID(ctx context.Context, id string, userId s
 		Status:      projectResponse.Status,
 		CreatedAt:   projectResponse.CreatedAt,
 		UpdatedAt:   projectResponse.UpdatedAt,
+		CreatedBy:   userId,
 	}
 
 	return &project, nil
@@ -92,6 +95,7 @@ func (r *ProjectService) UpdateProject(ctx context.Context, id string, project *
 		Status:      projectResponse.Status,
 		CreatedAt:   projectResponse.CreatedAt,
 		UpdatedAt:   projectResponse.UpdatedAt,
+		CreatedBy:   userId,
 	}
 	return pro, nil
 }
@@ -101,7 +105,6 @@ func (r *ProjectService) DeleteProject(ctx context.Context, id string, userId st
 }
 
 func (r *ProjectService) UpdateProjectStatus(ctx context.Context, id string, status string, userId string) (*dtos.CreateProjectResponse, error) {
-
 
 	if !slices.Contains([]string{dtos.Active, dtos.Archived, dtos.Completed}, status) {
 		return nil, fmt.Errorf("%w: invalid status", errs.ErrValidation)
@@ -119,6 +122,7 @@ func (r *ProjectService) UpdateProjectStatus(ctx context.Context, id string, sta
 		Status:      projectResponse.Status,
 		CreatedAt:   projectResponse.CreatedAt,
 		UpdatedAt:   projectResponse.UpdatedAt,
+		CreatedBy:   userId,
 	}
 	return pro, nil
 }
