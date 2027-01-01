@@ -2,6 +2,7 @@ package dtos
 
 import (
 	"go-project-management/internal/shared/errs"
+	user_dtos "go-project-management/internal/user/dtos"
 	"strings"
 	"time"
 )
@@ -21,10 +22,10 @@ type CreateProjectResponse struct {
 	ID          string    `json:"id"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
-	Status      string    `json:"status"`
-	CreatedBy   string    `json:"created_by"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	Status      string                 `json:"status"`
+	CreatedBy   user_dtos.UserResponse `json:"created_by"`
+	CreatedAt   time.Time              `json:"created_at"`
+	UpdatedAt   time.Time              `json:"updated_at"`
 }
 
 // validate input struct

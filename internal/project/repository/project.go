@@ -19,38 +19,57 @@ func NewProjectRepository(pool *pgxpool.Pool) *ProjectRepository {
 	return &ProjectRepository{pool: pool}
 }
 
-func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest, userID string) (*model.Project, error) {
+const projectWithCreatorColumns = `
+	p.id, p.title, p.description, p.status, p.created_by, p.created_at, p.updated_at,
+	u.id, u.email, u.name, u.created_at, u.updated_at
+`
 
+func scanProject(scanner interface{ Scan(dest ...any) error }) (*model.Project, error) {
 	var pro model.Project
-
-	query := `INSERT INTO projects (title, description, status, created_by) VALUES ($1, $2, $3, $4) RETURNING id, title, description, status, created_by, created_at, updated_at`
-
-	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, "active", userID).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	err := scanner.Scan(
+		&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt,
+		&pro.Creator.ID, &pro.Creator.Email, &pro.Creator.Name, &pro.Creator.CreatedAt, &pro.Creator.UpdatedAt,
+	)
 	if err != nil {
-
 		return nil, err
 	}
-
 	return &pro, nil
 }
 
+func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.CreateProjectRequest, userID string) (*model.Project, error) {
+	query := `
+		WITH inserted AS (
+			INSERT INTO projects (title, description, status, created_by)
+			VALUES ($1, $2, $3, $4)
+			RETURNING id, title, description, status, created_by, created_at, updated_at
+		)
+		SELECT ` + projectWithCreatorColumns + `
+		FROM inserted p
+		JOIN users u ON u.id = p.created_by`
+
+	return scanProject(r.pool.QueryRow(ctx, query, project.Title, project.Description, dtos.Active, userID))
+}
+
 func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) ([]model.Project, error) {
-	query := `SELECT id, title, description, status, created_by, created_at, updated_at FROM projects where created_by = $1`
+	query := `
+		SELECT ` + projectWithCreatorColumns + `
+		FROM projects p
+		JOIN users u ON u.id = p.created_by
+		WHERE p.created_by = $1`
 
 	rows, err := r.pool.Query(ctx, query, userID)
 	if err != nil {
 		return nil, err
 	}
-
 	defer rows.Close()
 
 	var projects []model.Project
 	for rows.Next() {
-		var project model.Project
-		if err := rows.Scan(&project.ID, &project.Title, &project.Description, &project.Status, &project.CreatedBy, &project.CreatedAt, &project.UpdatedAt); err != nil {
+		project, err := scanProject(rows)
+		if err != nil {
 			return nil, err
 		}
-		projects = append(projects, project)
+		projects = append(projects, *project)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -61,10 +80,13 @@ func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) (
 }
 
 func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string, userId string) (*model.Project, error) {
-	query := `SELECT id, title, description, status, created_by, created_at, updated_at FROM projects where id = $1 AND created_by = $2`
-	var project model.Project
+	query := `
+		SELECT ` + projectWithCreatorColumns + `
+		FROM projects p
+		JOIN users u ON u.id = p.created_by
+		WHERE p.id = $1 AND p.created_by = $2`
 
-	err := r.pool.QueryRow(ctx, query, id, userId).Scan(&project.ID, &project.Title, &project.Description, &project.Status, &project.CreatedBy, &project.CreatedAt, &project.UpdatedAt)
+	project, err := scanProject(r.pool.QueryRow(ctx, query, id, userId))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound
@@ -72,14 +94,22 @@ func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string, userI
 		return nil, err
 	}
 
-	return &project, nil
+	return project, nil
 }
 
 func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, project *dtos.CreateProjectRequest, userId string) (*model.Project, error) {
-	query := `UPDATE projects SET title = $1, description = $2, updated_at = NOW() WHERE id = $3 AND created_by = $4 RETURNING id, title, description, status, created_by, created_at, updated_at`
+	query := `
+		WITH updated AS (
+			UPDATE projects
+			SET title = $1, description = $2, updated_at = NOW()
+			WHERE id = $3 AND created_by = $4
+			RETURNING id, title, description, status, created_by, created_at, updated_at
+		)
+		SELECT ` + projectWithCreatorColumns + `
+		FROM updated p
+		JOIN users u ON u.id = p.created_by`
 
-	var pro model.Project
-	err := r.pool.QueryRow(ctx, query, project.Title, project.Description, id, userId).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	pro, err := scanProject(r.pool.QueryRow(ctx, query, project.Title, project.Description, id, userId))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound
@@ -87,7 +117,7 @@ func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, projec
 		return nil, err
 	}
 
-	return &pro, nil
+	return pro, nil
 }
 
 func (r *ProjectRepository) DeleteProject(ctx context.Context, id string, userId string) error {
@@ -98,7 +128,6 @@ func (r *ProjectRepository) DeleteProject(ctx context.Context, id string, userId
 		return err
 	}
 
-	// rows affect count
 	if rows.RowsAffected() == 0 {
 		return errs.ErrProjectNotFound
 	}
@@ -107,14 +136,23 @@ func (r *ProjectRepository) DeleteProject(ctx context.Context, id string, userId
 }
 
 func (r *ProjectRepository) UpdateProjectStatus(ctx context.Context, id string, status string, userId string) (*model.Project, error) {
-	query := `UPDATE projects SET status = $1, updated_at = NOW() WHERE id = $2 AND created_by = $3 RETURNING id, title, description, status, created_by, created_at, updated_at`
-	var pro model.Project
-	err := r.pool.QueryRow(ctx, query, status, id, userId).Scan(&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt)
+	query := `
+		WITH updated AS (
+			UPDATE projects
+			SET status = $1, updated_at = NOW()
+			WHERE id = $2 AND created_by = $3
+			RETURNING id, title, description, status, created_by, created_at, updated_at
+		)
+		SELECT ` + projectWithCreatorColumns + `
+		FROM updated p
+		JOIN users u ON u.id = p.created_by`
+
+	pro, err := scanProject(r.pool.QueryRow(ctx, query, status, id, userId))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrProjectNotFound
 		}
 		return nil, err
 	}
-	return &pro, nil
+	return pro, nil
 }
