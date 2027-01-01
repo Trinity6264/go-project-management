@@ -18,13 +18,13 @@ var (
 )
 
 type CreateTaskDTO struct {
-	Title       string    `json:"title"`
+	Title       string    `json:"title" binding:"required"`
 	Description string    `json:"description"`
-	Status      string    `json:"status"`
-	Priority    string    `json:"priority"`
-	DueDate     time.Time `json:"due_date"`
-	ProjectID   string    `json:"project_id"`
-	AssignedTo  *string   `json:"assigned_to"`
+	Status      string    `json:"status" binding:"required"`
+	Priority    string    `json:"priority" binding:"required"`
+	DueDate     time.Time `json:"due_date" binding:"required"`
+	ProjectID   string    `json:"project_id" binding:"required"`
+	AssignedTo  *string   `json:"assigned_to" binding:"required"`
 }
 
 type TaskResponse struct {
@@ -48,12 +48,12 @@ type ListTaskDTO struct {
 }
 
 type UpdateTaskDTO struct {
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	Status      string    `json:"status"`
-	Priority    string    `json:"priority"`
-	DueDate     time.Time `json:"due_date"`
-	ProjectID   string    `json:"project_id"`
+	Title       string    `json:"title" binding:"omitempty"`
+	Description string    `json:"description" binding:"omitempty"`
+	Status      string    `json:"status" binding:"omitempty"`
+	Priority    string    `json:"priority" binding:"omitempty"`
+	DueDate     time.Time `json:"due_date" binding:"omitempty"`
+	ProjectID   string    `json:"project_id" binding:"omitempty"`
 	AssignedTo  *string   `json:"assigned_to"`
 }
 

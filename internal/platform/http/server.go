@@ -5,6 +5,9 @@ import (
 	projectControllerPkg "go-project-management/internal/project/controller"
 	projectInterfaces "go-project-management/internal/project/interfaces"
 	projectServicePkg "go-project-management/internal/project/service"
+	taskControllerPkg "go-project-management/internal/task/controller"
+	taskInterfaces "go-project-management/internal/task/interfaces"
+	taskServicePkg "go-project-management/internal/task/service"
 	"go-project-management/internal/user/controller"
 	userInterface "go-project-management/internal/user/interface"
 	"go-project-management/internal/user/service"
@@ -19,6 +22,7 @@ import (
 func NewRouter(
 	userRepo userInterface.UserRepositoryInterface,
 	projectRepo projectInterfaces.Project,
+	taskRepo taskInterfaces.TaskRepository,
 	pool *pgxpool.Pool,
 	jwtSecret string,
 ) *gin.Engine {
@@ -42,6 +46,9 @@ func NewRouter(
 	projectService := projectServicePkg.NewProjectService(projectRepo)
 	projectController := projectControllerPkg.NewProjectController(projectService)
 
+	taskService := taskServicePkg.NewTaskService(taskRepo)
+	taskController := taskControllerPkg.NewTaskController(taskService)
+
 	projectGroup := router.Group("/api/v1/projects")
 	projectGroup.Use(auth.AuthRequired(jwtSecret))
 	{
@@ -51,6 +58,12 @@ func NewRouter(
 		projectGroup.PUT("/:id", projectController.UpdateProject)
 		projectGroup.PATCH("/:id/status", projectController.UpdateProjectStatus)
 		projectGroup.DELETE("/:id", projectController.DeleteProject)
+
+		projectGroup.POST("/:id/tasks", taskController.CreateTask)
+		projectGroup.GET("/:id/tasks", taskController.ListTasks)
+		projectGroup.GET("/:id/tasks/:taskId", taskController.GetTaskByID)
+		projectGroup.PUT("/:id/tasks/:taskId", taskController.UpdateTask)
+		projectGroup.DELETE("/:id/tasks/:taskId", taskController.DeleteTask)
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {

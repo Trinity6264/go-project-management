@@ -21,7 +21,7 @@ func (s *TaskService) CreateTask(ctx context.Context, task *dtos.CreateTaskDTO, 
 	// validate task
 	validationErrors := task.Validate()
 	if len(validationErrors) > 0 {
-		return nil, errs.ErrInvalidCredentials
+		return nil, errs.ErrValidation
 	}
 
 	modelTask := model.Task{
@@ -84,7 +84,7 @@ func (s *TaskService) UpdateTask(ctx context.Context, task *dtos.UpdateTaskDTO, 
 	// validate task
 	validationErrors := task.Validate()
 	if len(validationErrors) > 0 {
-		return nil, errs.ErrInvalidCredentials
+		return nil, errs.ErrValidation
 	}
 
 	taskModel := model.Task{

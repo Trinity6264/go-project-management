@@ -8,6 +8,7 @@ import (
 	"go-project-management/internal/platform/database"
 	httpserver "go-project-management/internal/platform/http"
 	projectRepoPkg "go-project-management/internal/project/repository"
+	taskRepoPkg "go-project-management/internal/task/repository"
 	"go-project-management/internal/user/repository"
 	"log"
 	"net/http"
@@ -33,8 +34,9 @@ func main() {
 
 	userRepo := repository.NewPostgresRepository(pool)
 	projectRepo := projectRepoPkg.NewProjectRepository(pool)
+	taskRepo := taskRepoPkg.NewTaskRepository(pool)
 
-	router := httpserver.NewRouter(userRepo, projectRepo, pool, cfg.JWTSecret)
+	router := httpserver.NewRouter(userRepo, projectRepo, taskRepo, pool, cfg.JWTSecret)
 
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Printf("listening on %s", addr)
