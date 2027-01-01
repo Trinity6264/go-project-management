@@ -1,36 +1,45 @@
 package dtos
 
 import (
-	userModel "go-project-management/internal/user/model"
+	user_dtos "go-project-management/internal/user/dtos"
+	"slices"
 	"strings"
 	"time"
 )
 
+var (
+	StatusTodo       = "todo"
+	StatusInProgress = "in_progress"
+	StatusDone       = "done"
+
+	PriorityLow    = "low"
+	PriorityMedium = "medium"
+	PriorityHigh   = "high"
+)
+
 type CreateTaskDTO struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Status      string `json:"status"`
-	Priority    string `json:"priority"`
-	DueDate     string `json:"due_date"`
-	ProjectID   string `json:"project_id"`
-	AssignedTo  string `json:"assigned_to"`
-	CreatedBy   string `json:"created_by"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	Status      string    `json:"status"`
+	Priority    string    `json:"priority"`
+	DueDate     time.Time `json:"due_date"`
+	ProjectID   string    `json:"project_id"`
+	AssignedTo  *string   `json:"assigned_to"`
 }
 
 type TaskResponse struct {
-	ID          string         `json:"id"`
-	Title       string         `json:"title"`
-	Description string         `json:"description"`
-	Status      string         `json:"status"`
-	Priority    string         `json:"priority"`
-	DueDate     *time.Time     `json:"due_date"`
-	ProjectID   string         `json:"project_id"`
-	AssignedTo  string         `json:"assigned_to"`
-	CreatedBy   string         `json:"created_by"`
-	Creator     userModel.User `json:"creator"`
-	Assignee    userModel.User `json:"assignee"`
-	CreatedAt   time.Time      `json:"created_at"`
-	UpdatedAt   time.Time      `json:"updated_at"`
+	ID          string                  `json:"id"`
+	Title       string                  `json:"title"`
+	Description string                  `json:"description"`
+	Status      string                  `json:"status"`
+	Priority    string                  `json:"priority"`
+	DueDate     *time.Time              `json:"due_date"`
+	ProjectID   string                  `json:"project_id"`
+	AssignedTo  *string                 `json:"assigned_to"`
+	CreatedBy   user_dtos.UserResponse  `json:"created_by"`
+	Assignee    *user_dtos.UserResponse `json:"assignee"`
+	CreatedAt   time.Time               `json:"created_at"`
+	UpdatedAt   time.Time               `json:"updated_at"`
 }
 
 type ListTaskDTO struct {
@@ -39,102 +48,87 @@ type ListTaskDTO struct {
 }
 
 type UpdateTaskDTO struct {
-	ID          string `json:"id"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Status      string `json:"status"`
-	Priority    string `json:"priority"`
-	DueDate     string `json:"due_date"`
-	ProjectID   string `json:"project_id"`
-	AssignedTo  string `json:"assigned_to"`
-	CreatedBy   string `json:"created_by"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	Status      string    `json:"status"`
+	Priority    string    `json:"priority"`
+	DueDate     time.Time `json:"due_date"`
+	ProjectID   string    `json:"project_id"`
+	AssignedTo  *string   `json:"assigned_to"`
 }
 
-// validate and trim
+// Trim normalizes whitespace on CreateTaskDTO fields.
 func (t *CreateTaskDTO) Trim() {
 	t.Title = strings.TrimSpace(t.Title)
 	t.Description = strings.TrimSpace(t.Description)
 	t.Status = strings.TrimSpace(t.Status)
 	t.Priority = strings.TrimSpace(t.Priority)
-	t.DueDate = strings.TrimSpace(t.DueDate)
+	t.DueDate = t.DueDate.UTC()
 	t.ProjectID = strings.TrimSpace(t.ProjectID)
-	t.AssignedTo = strings.TrimSpace(t.AssignedTo)
-	t.CreatedBy = strings.TrimSpace(t.CreatedBy)
+	if t.AssignedTo != nil {
+		trimmed := strings.TrimSpace(*t.AssignedTo)
+		if trimmed == "" {
+			t.AssignedTo = nil
+		} else {
+			t.AssignedTo = &trimmed
+		}
+	}
 }
 
-func (t CreateTaskDTO) Validate() map[string]string {
+func (t *CreateTaskDTO) Validate() map[string]string {
 	t.Trim()
-	errors := make(map[string]string)
+	errs := make(map[string]string)
 	if t.Title == "" {
-		errors["title"] = "Title is required"
-	}
-	if t.Description == "" {
-		errors["description"] = "Description is required"
+		errs["title"] = "Title is required"
 	}
 	if t.Status == "" {
-		errors["status"] = "Status is required"
+		t.Status = StatusTodo
+	} else if !slices.Contains([]string{StatusTodo, StatusInProgress, StatusDone}, t.Status) {
+		errs["status"] = "Status must be todo, in_progress, or done"
 	}
 	if t.Priority == "" {
-		errors["priority"] = "Priority is required"
-	}
-	if t.DueDate == "" {
-		errors["due_date"] = "Due date is required"
+		t.Priority = PriorityMedium
+	} else if !slices.Contains([]string{PriorityLow, PriorityMedium, PriorityHigh}, t.Priority) {
+		errs["priority"] = "Priority must be low, medium, or high"
 	}
 	if t.ProjectID == "" {
-		errors["project_id"] = "Project ID is required"
+		errs["project_id"] = "Project ID is required"
 	}
-	if t.AssignedTo == "" {
-		errors["assigned_to"] = "Assigned to is required"
-	}
-	if t.CreatedBy == "" {
-		errors["created_by"] = "Created by is required"
-	}
-	return errors
+	return errs
 }
 
-// update task validation and trim
-
+// Trim normalizes whitespace on UpdateTaskDTO fields.
 func (t *UpdateTaskDTO) Trim() {
-	t.ID = strings.TrimSpace(t.ID)
 	t.Title = strings.TrimSpace(t.Title)
 	t.Description = strings.TrimSpace(t.Description)
 	t.Status = strings.TrimSpace(t.Status)
 	t.Priority = strings.TrimSpace(t.Priority)
-	t.DueDate = strings.TrimSpace(t.DueDate)
+	t.DueDate = t.DueDate.UTC()
 	t.ProjectID = strings.TrimSpace(t.ProjectID)
-	t.AssignedTo = strings.TrimSpace(t.AssignedTo)
-	t.CreatedBy = strings.TrimSpace(t.CreatedBy)
+	if t.AssignedTo != nil {
+		trimmed := strings.TrimSpace(*t.AssignedTo)
+		if trimmed == "" {
+			t.AssignedTo = nil
+		} else {
+			t.AssignedTo = &trimmed
+		}
+	}
 }
 
-func (t UpdateTaskDTO) Validate() map[string]string {
+func (t *UpdateTaskDTO) Validate() map[string]string {
 	t.Trim()
-	errors := make(map[string]string)
-	if t.ID == "" {
-		errors["id"] = "ID is required"
-	}
+	errs := make(map[string]string)
 	if t.Title == "" {
-		errors["title"] = "Title is required"
+		errs["title"] = "Title is required"
 	}
-	if t.Description == "" {
-		errors["description"] = "Description is required"
+	if t.Status != "" && !slices.Contains([]string{StatusTodo, StatusInProgress, StatusDone}, t.Status) {
+		errs["status"] = "Status must be todo, in_progress, or done"
 	}
-	if t.Status == "" {
-		errors["status"] = "Status is required"
-	}
-	if t.Priority == "" {
-		errors["priority"] = "Priority is required"
-	}
-	if t.DueDate == "" {
-		errors["due_date"] = "Due date is required"
+	if t.Priority != "" && !slices.Contains([]string{PriorityLow, PriorityMedium, PriorityHigh}, t.Priority) {
+		errs["priority"] = "Priority must be low, medium, or high"
 	}
 	if t.ProjectID == "" {
-		errors["project_id"] = "Project ID is required"
+		errs["project_id"] = "Project ID is required"
 	}
-	if t.AssignedTo == "" {
-		errors["assigned_to"] = "Assigned to is required"
-	}
-	if t.CreatedBy == "" {
-		errors["created_by"] = "Created by is required"
-	}
-	return errors
+	return errs
 }
