@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -185,6 +186,15 @@ func (r *TaskRepository) AssignTask(ctx context.Context, taskID string, assigned
 
 	tag, err := r.pool.Exec(ctx, query, assignedTo, taskID, assignedBy, projectID)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) {
+			switch pgErr.Code {
+			case "23503":
+				return false, errs.ErrUserNotFound
+			case "22P02":
+				return false, errs.ErrValidation
+			}
+		}
 		return false, err
 	}
 	if tag.RowsAffected() == 0 {

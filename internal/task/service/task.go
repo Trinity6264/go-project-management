@@ -2,10 +2,13 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"go-project-management/internal/shared/errs"
 	"go-project-management/internal/task/dtos"
 	"go-project-management/internal/task/interfaces"
 	"go-project-management/internal/task/model"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -127,5 +130,48 @@ func (s *TaskService) DeleteTask(ctx context.Context, taskID string, projectID s
 		return errs.ErrTaskNotFound
 	}
 
+	return nil
+}
+
+func (s *TaskService) AssignTask(ctx context.Context, taskID, assignedTo, assignedBy, projectID string) error {
+	assignedTo = strings.TrimSpace(assignedTo)
+	if assignedTo == "" {
+		return fmt.Errorf("%w: assigned_to is required", errs.ErrValidation)
+	}
+
+	ok, err := s.repo.AssignTask(ctx, taskID, assignedTo, assignedBy, projectID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return errs.ErrTaskNotFound
+	}
+	return nil
+}
+
+func (s *TaskService) UnAssignTask(ctx context.Context, taskID, assignedBy, projectID string) error {
+	ok, err := s.repo.UnAssignTask(ctx, taskID, assignedBy, projectID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return errs.ErrTaskNotFound
+	}
+	return nil
+}
+
+func (s *TaskService) ChangeStatus(ctx context.Context, taskID, status, updatedBy, projectID string) error {
+	status = strings.TrimSpace(status)
+	if !slices.Contains([]string{dtos.StatusTodo, dtos.StatusInProgress, dtos.StatusDone}, status) {
+		return fmt.Errorf("%w: status must be todo, in_progress, or done", errs.ErrValidation)
+	}
+
+	ok, err := s.repo.ChangeStatus(ctx, taskID, status, updatedBy, projectID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return errs.ErrTaskNotFound
+	}
 	return nil
 }

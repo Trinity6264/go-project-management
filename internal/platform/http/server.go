@@ -63,6 +63,9 @@ func NewRouter(
 		projectGroup.GET("/:id/tasks", taskController.ListTasks)
 		projectGroup.GET("/:id/tasks/:taskId", taskController.GetTaskByID)
 		projectGroup.PUT("/:id/tasks/:taskId", taskController.UpdateTask)
+		projectGroup.PATCH("/:id/tasks/:taskId/assign", taskController.AssignTask)
+		projectGroup.PATCH("/:id/tasks/:taskId/unassign", taskController.UnAssignTask)
+		projectGroup.PATCH("/:id/tasks/:taskId/status", taskController.ChangeStatus)
 		projectGroup.DELETE("/:id/tasks/:taskId", taskController.DeleteTask)
 	}
 
