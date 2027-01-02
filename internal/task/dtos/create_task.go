@@ -18,13 +18,12 @@ var (
 )
 
 type CreateTaskDTO struct {
-	Title       string    `json:"title" binding:"required"`
-	Description string    `json:"description"`
-	Status      string    `json:"status" binding:"required"`
-	Priority    string    `json:"priority" binding:"required"`
-	DueDate     time.Time `json:"due_date" binding:"required"`
-	ProjectID   string    `json:"project_id" binding:"required"`
-	AssignedTo  *string   `json:"assigned_to" binding:"required"`
+	Title       string     `json:"title" binding:"required"`
+	Description string     `json:"description"`
+	Status      string     `json:"status" binding:"required"`
+	Priority    string     `json:"priority" binding:"required"`
+	DueDate     *time.Time `json:"due_date"`
+	AssignedTo  *string    `json:"assigned_to"`
 }
 
 type TaskResponse struct {
@@ -52,7 +51,7 @@ type UpdateTaskDTO struct {
 	Description string    `json:"description" binding:"omitempty"`
 	Status      string    `json:"status" binding:"omitempty"`
 	Priority    string    `json:"priority" binding:"omitempty"`
-	DueDate     time.Time `json:"due_date" binding:"omitempty"`
+	DueDate     *time.Time `json:"due_date" binding:"omitempty"`
 	ProjectID   string    `json:"project_id" binding:"omitempty"`
 	AssignedTo  *string   `json:"assigned_to"`
 }
@@ -63,8 +62,10 @@ func (t *CreateTaskDTO) Trim() {
 	t.Description = strings.TrimSpace(t.Description)
 	t.Status = strings.TrimSpace(t.Status)
 	t.Priority = strings.TrimSpace(t.Priority)
-	t.DueDate = t.DueDate.UTC()
-	t.ProjectID = strings.TrimSpace(t.ProjectID)
+	if t.DueDate != nil {
+		utc := t.DueDate.UTC()
+		t.DueDate = &utc
+	}
 	if t.AssignedTo != nil {
 		trimmed := strings.TrimSpace(*t.AssignedTo)
 		if trimmed == "" {
@@ -91,9 +92,6 @@ func (t *CreateTaskDTO) Validate() map[string]string {
 	} else if !slices.Contains([]string{PriorityLow, PriorityMedium, PriorityHigh}, t.Priority) {
 		errs["priority"] = "Priority must be low, medium, or high"
 	}
-	if t.ProjectID == "" {
-		errs["project_id"] = "Project ID is required"
-	}
 	return errs
 }
 
@@ -103,7 +101,10 @@ func (t *UpdateTaskDTO) Trim() {
 	t.Description = strings.TrimSpace(t.Description)
 	t.Status = strings.TrimSpace(t.Status)
 	t.Priority = strings.TrimSpace(t.Priority)
-	t.DueDate = t.DueDate.UTC()
+	if t.DueDate != nil {
+		utc := t.DueDate.UTC()
+		t.DueDate = &utc
+	}
 	t.ProjectID = strings.TrimSpace(t.ProjectID)
 	if t.AssignedTo != nil {
 		trimmed := strings.TrimSpace(*t.AssignedTo)

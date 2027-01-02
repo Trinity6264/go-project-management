@@ -17,7 +17,7 @@ func NewTaskService(repo interfaces.TaskRepository) *TaskService {
 	return &TaskService{repo: repo}
 }
 
-func (s *TaskService) CreateTask(ctx context.Context, task *dtos.CreateTaskDTO, userID string) (*dtos.TaskResponse, error) {
+func (s *TaskService) CreateTask(ctx context.Context, task *dtos.CreateTaskDTO, userID string, projectID string) (*dtos.TaskResponse, error) {
 	// validate task
 	validationErrors := task.Validate()
 	if len(validationErrors) > 0 {
@@ -30,11 +30,11 @@ func (s *TaskService) CreateTask(ctx context.Context, task *dtos.CreateTaskDTO, 
 		CreatedBy:   userID,
 		AssignedTo:  task.AssignedTo,
 		Description: task.Description,
-		ProjectID:   task.ProjectID,
+		ProjectID:   projectID,
 		CreatedAt:   time.Now(),
 		UpdatedAt:   time.Now(),
 		Priority:    task.Priority,
-		DueDate:     &task.DueDate,
+		DueDate:     task.DueDate,
 	}
 
 	// create task
@@ -88,11 +88,12 @@ func (s *TaskService) UpdateTask(ctx context.Context, task *dtos.UpdateTaskDTO, 
 	}
 
 	taskModel := model.Task{
+		ID:          taskID,
 		Title:       task.Title,
 		AssignedTo:  task.AssignedTo,
 		Description: task.Description,
 		Priority:    task.Priority,
-		DueDate:     &task.DueDate,
+		DueDate:     task.DueDate,
 		UpdatedAt:   time.Now(),
 		ProjectID:   projectID,
 		Status:      task.Status,

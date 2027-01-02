@@ -118,10 +118,10 @@ func (r *TaskRepository) UpdateTask(ctx context.Context, task *model.Task) (*mod
 	return updated, nil
 }
 
-func (r *TaskRepository) DeleteTask(ctx context.Context, id string, deletedBy string, projectID string) (bool, error) {
-	query := `DELETE FROM tasks WHERE id = $1 AND created_by = $2 AND project_id = $3`
+func (r *TaskRepository) DeleteTask(ctx context.Context, id string, projectID string, deletedBy string) (bool, error) {
+	query := `DELETE FROM tasks WHERE id = $1 AND project_id = $2 AND created_by = $3`
 
-	tag, err := r.pool.Exec(ctx, query, id, deletedBy, projectID)
+	tag, err := r.pool.Exec(ctx, query, id, projectID, deletedBy)
 	if err != nil {
 		return false, err
 	}
@@ -137,10 +137,9 @@ func (r *TaskRepository) GetTaskByID(ctx context.Context, id string, projectID s
 		FROM tasks t
 		JOIN users c ON c.id = t.created_by
 		LEFT JOIN users a ON a.id = t.assigned_to
-		WHERE t.id = $1 AND t.project_id = $2
-		WHERE t.id = $1`
+		WHERE t.id = $1 AND t.project_id = $2`
 
-	task, err := scanTask(r.pool.QueryRow(ctx, query, id))
+	task, err := scanTask(r.pool.QueryRow(ctx, query, id, projectID))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.ErrTaskNotFound
@@ -158,7 +157,7 @@ func (r *TaskRepository) GetAllTasks(ctx context.Context, projectID string) ([]m
 		LEFT JOIN users a ON a.id = t.assigned_to
 		WHERE t.project_id = $1`
 
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.pool.Query(ctx, query, projectID)
 	if err != nil {
 		return nil, err
 	}

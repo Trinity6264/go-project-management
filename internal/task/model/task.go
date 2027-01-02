@@ -23,28 +23,36 @@ type Task struct {
 	UpdatedAt   time.Time       `json:"updated_at"`
 }
 
-func (model *Task) NewTaskResponse() *dtos.TaskResponse {
-	return &dtos.TaskResponse{
-		ID:          model.ID,
-		Title:       model.Title,
-		Status:      model.Status,
-		Priority:    model.Priority,
-		DueDate:     model.DueDate,
-		ProjectID:   model.ProjectID,
-		AssignedTo:  model.AssignedTo,
-		Description: model.Description,
-		CreatedAt:   model.CreatedAt,
-		UpdatedAt:   model.UpdatedAt,
-		Assignee: &user_dtos.UserResponse{
-			Id:    model.ID,
-			Email: model.Assignee.Email,
-			Name:  model.Assignee.Name,
-		},
-		CreatedBy: user_dtos.UserResponse{
-			Id:    model.Creator.ID,
-			Email: model.Creator.Email,
-			Name:  model.Creator.Name,
-		},
+func (t *Task) NewTaskResponse() *dtos.TaskResponse {
+	var assignee *user_dtos.UserResponse
+	if t.Assignee != nil {
+		assignee = &user_dtos.UserResponse{
+			Id:        t.Assignee.ID,
+			Email:     t.Assignee.Email,
+			Name:      t.Assignee.Name,
+			CreatedAt: t.Assignee.CreatedAt,
+			UpdatedAt: t.Assignee.UpdatedAt,
+		}
 	}
 
+	return &dtos.TaskResponse{
+		ID:          t.ID,
+		Title:       t.Title,
+		Status:      t.Status,
+		Priority:    t.Priority,
+		DueDate:     t.DueDate,
+		ProjectID:   t.ProjectID,
+		AssignedTo:  t.AssignedTo,
+		Description: t.Description,
+		CreatedAt:   t.CreatedAt,
+		UpdatedAt:   t.UpdatedAt,
+		Assignee:    assignee,
+		CreatedBy: user_dtos.UserResponse{
+			Id:        t.Creator.ID,
+			Email:     t.Creator.Email,
+			Name:      t.Creator.Name,
+			CreatedAt: t.Creator.CreatedAt,
+			UpdatedAt: t.Creator.UpdatedAt,
+		},
+	}
 }

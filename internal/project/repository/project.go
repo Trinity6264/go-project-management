@@ -29,6 +29,7 @@ func scanProject(scanner interface{ Scan(dest ...any) error }) (*model.Project, 
 	err := scanner.Scan(
 		&pro.ID, &pro.Title, &pro.Description, &pro.Status, &pro.CreatedBy, &pro.CreatedAt, &pro.UpdatedAt,
 		&pro.Creator.ID, &pro.Creator.Email, &pro.Creator.Name, &pro.Creator.CreatedAt, &pro.Creator.UpdatedAt,
+		&pro.TotalTasks,
 	)
 	if err != nil {
 		return nil, err
@@ -43,7 +44,7 @@ func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.Cre
 			VALUES ($1, $2, $3, $4)
 			RETURNING id, title, description, status, created_by, created_at, updated_at
 		)
-		SELECT ` + projectWithCreatorColumns + `
+		SELECT ` + projectWithCreatorColumns + `, 0::bigint AS total_tasks
 		FROM inserted p
 		JOIN users u ON u.id = p.created_by`
 
@@ -52,10 +53,12 @@ func (r *ProjectRepository) CreateProject(ctx context.Context, project *dtos.Cre
 
 func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) ([]model.Project, error) {
 	query := `
-		SELECT ` + projectWithCreatorColumns + `
+		SELECT ` + projectWithCreatorColumns + `, COUNT(t.id) AS total_tasks
 		FROM projects p
 		JOIN users u ON u.id = p.created_by
-		WHERE p.created_by = $1`
+		LEFT JOIN tasks t ON t.project_id = p.id
+		WHERE p.created_by = $1
+		GROUP BY p.id, u.id`
 
 	rows, err := r.pool.Query(ctx, query, userID)
 	if err != nil {
@@ -81,10 +84,12 @@ func (r *ProjectRepository) GetAllProjects(ctx context.Context, userID string) (
 
 func (r *ProjectRepository) GetProjectByID(ctx context.Context, id string, userId string) (*model.Project, error) {
 	query := `
-		SELECT ` + projectWithCreatorColumns + `
+		SELECT ` + projectWithCreatorColumns + `, COUNT(t.id) AS total_tasks
 		FROM projects p
 		JOIN users u ON u.id = p.created_by
-		WHERE p.id = $1 AND p.created_by = $2`
+		LEFT JOIN tasks t ON t.project_id = p.id
+		WHERE p.id = $1 AND p.created_by = $2
+		GROUP BY p.id, u.id`
 
 	project, err := scanProject(r.pool.QueryRow(ctx, query, id, userId))
 	if err != nil {
@@ -105,7 +110,7 @@ func (r *ProjectRepository) UpdateProject(ctx context.Context, id string, projec
 			WHERE id = $3 AND created_by = $4
 			RETURNING id, title, description, status, created_by, created_at, updated_at
 		)
-		SELECT ` + projectWithCreatorColumns + `
+		SELECT ` + projectWithCreatorColumns + `, (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS total_tasks
 		FROM updated p
 		JOIN users u ON u.id = p.created_by`
 
@@ -143,7 +148,7 @@ func (r *ProjectRepository) UpdateProjectStatus(ctx context.Context, id string, 
 			WHERE id = $2 AND created_by = $3
 			RETURNING id, title, description, status, created_by, created_at, updated_at
 		)
-		SELECT ` + projectWithCreatorColumns + `
+		SELECT ` + projectWithCreatorColumns + `, (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS total_tasks
 		FROM updated p
 		JOIN users u ON u.id = p.created_by`
 

@@ -37,11 +37,8 @@ func (c *TaskController) CreateTask(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"message": "invalid request body"})
 		return
 	}
-	if taskDTO.ProjectID == "" {
-		taskDTO.ProjectID = projectID
-	}
 
-	res, err := c.taskService.CreateTask(ctx.Request.Context(), &taskDTO, userID)
+	res, err := c.taskService.CreateTask(ctx.Request.Context(), &taskDTO, userID, projectID)
 	if err != nil {
 		writeServiceError(ctx, err)
 		return

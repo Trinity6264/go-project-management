@@ -24,6 +24,7 @@ type CreateProjectResponse struct {
 	Description string    `json:"description"`
 	Status      string                 `json:"status"`
 	CreatedBy   user_dtos.UserResponse `json:"created_by"`
+	TotalTasks  int64                  `json:"total_tasks"`
 	CreatedAt   time.Time              `json:"created_at"`
 	UpdatedAt   time.Time              `json:"updated_at"`
 }

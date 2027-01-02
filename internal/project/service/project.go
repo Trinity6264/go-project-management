@@ -32,7 +32,8 @@ func toProjectResponse(p model.Project) dtos.CreateProjectResponse {
 			CreatedAt: p.Creator.CreatedAt,
 			UpdatedAt: p.Creator.UpdatedAt,
 		},
-		CreatedAt: p.CreatedAt,
+		TotalTasks: p.TotalTasks,
+		CreatedAt:  p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,
 	}
 }
