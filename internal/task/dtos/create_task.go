@@ -35,7 +35,7 @@ type TaskResponse struct {
 	DueDate     *time.Time              `json:"due_date"`
 	ProjectID   string                  `json:"project_id"`
 	AssignedTo  *string                 `json:"assigned_to"`
-	CreatedBy   user_dtos.UserResponse  `json:"created_by"`
+	CreatedBy   *user_dtos.UserResponse  `json:"created_by"`
 	Assignee    *user_dtos.UserResponse `json:"assignee"`
 	CreatedAt   time.Time               `json:"created_at"`
 	UpdatedAt   time.Time               `json:"updated_at"`
