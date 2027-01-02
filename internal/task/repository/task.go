@@ -28,7 +28,9 @@ const taskWithUsersColumns = `
 `
 
 func scanTask(scanner interface{ Scan(dest ...any) error }) (*model.Task, error) {
-	var task model.Task
+	task := model.Task{
+		Creator: &userModel.User{},
+	}
 	var (
 		assigneeID        *string
 		assigneeEmail     *string
