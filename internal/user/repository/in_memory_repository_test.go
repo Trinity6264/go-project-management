@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"go-project-management/internal/shared/errs"
@@ -11,6 +12,7 @@ import (
 )
 
 func TestInMemoryRepository_CRUD(t *testing.T) {
+	ctx := context.Background()
 	repo := NewInMemoryRepository()
 	now := time.Now()
 	user := &model.User{
@@ -22,42 +24,39 @@ func TestInMemoryRepository_CRUD(t *testing.T) {
 		UpdatedAt:      now,
 	}
 
-	created, err := repo.CreateUser(user)
-	if err != nil {
+	if err := repo.CreateUser(ctx, user); err != nil {
 		t.Fatalf("expected no error creating user, got %v", err)
-	}
-	if created.ID != "u-1" {
-		t.Fatalf("expected Id u-1, got %s", created.ID)
 	}
 
 	// Duplicate email should return ErrUserAlreadyExists
-	if _, err := repo.CreateUser(user); !errors.Is(err, errs.ErrUserAlreadyExists) {
+	if err := repo.CreateUser(ctx, user); !errors.Is(err, errs.ErrUserAlreadyExists) {
 		t.Fatalf("expected ErrUserAlreadyExists, got %v", err)
 	}
 
 	// Find by ID and email
-	byID, err := repo.FindUserById("u-1")
+	byID, err := repo.FindUserById(ctx, "u-1")
 	if err != nil || byID.Email != "alex@example.com" {
 		t.Fatalf("expected to find user by ID, got %+v, err=%v", byID, err)
 	}
-	byEmail, err := repo.FindUserByEmail("alex@example.com")
+	byEmail, err := repo.FindUserByEmail(ctx, "alex@example.com")
 	if err != nil || byEmail.ID != "u-1" {
 		t.Fatalf("expected to find user by email, got %+v, err=%v", byEmail, err)
 	}
 
 	// Delete user and verify not found
-	if err := repo.DeleteUser("u-1"); err != nil {
+	if err := repo.DeleteUser(ctx, "u-1"); err != nil {
 		t.Fatalf("expected no error deleting user, got %v", err)
 	}
-	if _, err := repo.FindUserById("u-1"); !errors.Is(err, errs.ErrUserNotFound) {
+	if _, err := repo.FindUserById(ctx, "u-1"); !errors.Is(err, errs.ErrUserNotFound) {
 		t.Fatalf("expected ErrUserNotFound after delete, got %v", err)
 	}
-	if err := repo.DeleteUser("u-1"); !errors.Is(err, errs.ErrUserNotFound) {
+	if err := repo.DeleteUser(ctx, "u-1"); !errors.Is(err, errs.ErrUserNotFound) {
 		t.Fatalf("expected ErrUserNotFound deleting missing user, got %v", err)
 	}
 }
 
 func TestInMemoryRepository_ConcurrentAccess(t *testing.T) {
+	ctx := context.Background()
 	repo := NewInMemoryRepository()
 	var wg sync.WaitGroup
 
@@ -73,10 +72,10 @@ func TestInMemoryRepository_ConcurrentAccess(t *testing.T) {
 				CreatedAt: now,
 				UpdatedAt: now,
 			}
-			if _, err := repo.CreateUser(u); err != nil {
+			if err := repo.CreateUser(ctx, u); err != nil {
 				t.Errorf("unexpected error creating user %d: %v", n, err)
 			}
-			if _, err := repo.FindUserByEmail(u.Email); err != nil {
+			if _, err := repo.FindUserByEmail(ctx, u.Email); err != nil {
 				t.Errorf("unexpected error finding user %d: %v", n, err)
 			}
 		}(i)

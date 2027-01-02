@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"go-project-management/internal/shared/errs"
 	model "go-project-management/internal/user/model"
 	"sync"
@@ -18,7 +19,7 @@ func NewInMemoryRepository() *InMemoryRepository {
 	}
 }
 
-func (r *InMemoryRepository) FindUserById(id string) (*model.User, error) {
+func (r *InMemoryRepository) FindUserById(_ context.Context, id string) (*model.User, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	for _, user := range r.users {
@@ -29,7 +30,7 @@ func (r *InMemoryRepository) FindUserById(id string) (*model.User, error) {
 	return nil, errs.ErrUserNotFound
 }
 
-func (r *InMemoryRepository) FindUserByEmail(email string) (*model.User, error) {
+func (r *InMemoryRepository) FindUserByEmail(_ context.Context, email string) (*model.User, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	for _, user := range r.users {
@@ -40,20 +41,20 @@ func (r *InMemoryRepository) FindUserByEmail(email string) (*model.User, error) 
 	return nil, errs.ErrUserNotFound
 }
 
-func (r *InMemoryRepository) CreateUser(user *model.User) (*model.User, error) {
+func (r *InMemoryRepository) CreateUser(_ context.Context, user *model.User) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for _, existingUser := range r.users {
 		if existingUser.Email == user.Email {
-			return nil, errs.ErrUserAlreadyExists
+			return errs.ErrUserAlreadyExists
 		}
 	}
 
 	r.users = append(r.users, *user)
-	return user, nil
+	return nil
 }
 
-func (r *InMemoryRepository) DeleteUser(id string) error {
+func (r *InMemoryRepository) DeleteUser(_ context.Context, id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for i, user := range r.users {

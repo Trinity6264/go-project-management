@@ -43,44 +43,46 @@ func NewRouter(
 		userGroup.DELETE("/me", userController.DeleteUser)
 	}
 
-	projectService := projectServicePkg.NewProjectService(projectRepo)
-	projectController := projectControllerPkg.NewProjectController(projectService)
+	if projectRepo != nil || taskRepo != nil {
+		projectGroup := router.Group("/api/v1/projects")
+		projectGroup.Use(auth.AuthRequired(jwtSecret))
+		{
+			if projectRepo != nil {
+				projectService := projectServicePkg.NewProjectService(projectRepo)
+				projectController := projectControllerPkg.NewProjectController(projectService)
 
-	taskService := taskServicePkg.NewTaskService(taskRepo)
-	taskController := taskControllerPkg.NewTaskController(taskService)
+				projectGroup.POST("", projectController.CreateProject)
+				projectGroup.GET("", projectController.GetAllProjects)
+				projectGroup.GET("/:id", projectController.GetProjectByID)
+				projectGroup.PUT("/:id", projectController.UpdateProject)
+				projectGroup.PATCH("/:id/status", projectController.UpdateProjectStatus)
+				projectGroup.DELETE("/:id", projectController.DeleteProject)
+			}
 
-	projectGroup := router.Group("/api/v1/projects")
-	projectGroup.Use(auth.AuthRequired(jwtSecret))
-	{
-		projectGroup.POST("", projectController.CreateProject)
-		projectGroup.GET("", projectController.GetAllProjects)
-		projectGroup.GET("/:id", projectController.GetProjectByID)
-		projectGroup.PUT("/:id", projectController.UpdateProject)
-		projectGroup.PATCH("/:id/status", projectController.UpdateProjectStatus)
-		projectGroup.DELETE("/:id", projectController.DeleteProject)
+			if taskRepo != nil {
+				taskService := taskServicePkg.NewTaskService(taskRepo)
+				taskController := taskControllerPkg.NewTaskController(taskService)
 
-		projectGroup.POST("/:id/tasks", taskController.CreateTask)
-		projectGroup.GET("/:id/tasks", taskController.ListTasks)
-		projectGroup.GET("/:id/tasks/:taskId", taskController.GetTaskByID)
-		projectGroup.PUT("/:id/tasks/:taskId", taskController.UpdateTask)
-		projectGroup.PATCH("/:id/tasks/:taskId/assign", taskController.AssignTask)
-		projectGroup.PATCH("/:id/tasks/:taskId/unassign", taskController.UnAssignTask)
-		projectGroup.PATCH("/:id/tasks/:taskId/status", taskController.ChangeStatus)
-		projectGroup.DELETE("/:id/tasks/:taskId", taskController.DeleteTask)
+				projectGroup.POST("/:id/tasks", taskController.CreateTask)
+				projectGroup.GET("/:id/tasks", taskController.ListTasks)
+				projectGroup.GET("/:id/tasks/:taskId", taskController.GetTaskByID)
+				projectGroup.PUT("/:id/tasks/:taskId", taskController.UpdateTask)
+				projectGroup.PATCH("/:id/tasks/:taskId/assign", taskController.AssignTask)
+				projectGroup.PATCH("/:id/tasks/:taskId/unassign", taskController.UnAssignTask)
+				projectGroup.PATCH("/:id/tasks/:taskId/status", taskController.ChangeStatus)
+				projectGroup.DELETE("/:id/tasks/:taskId", taskController.DeleteTask)
+			}
+		}
 	}
 
 	router.GET("/health", func(ctx *gin.Context) {
-		if pool == nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "db is not running",
-			})
-			return
-		}
-		if err := pool.Ping(ctx); err != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "db is not running",
-			})
-			return
+		if pool != nil {
+			if err := pool.Ping(ctx); err != nil {
+				ctx.JSON(http.StatusServiceUnavailable, gin.H{
+					"message": "db is not running",
+				})
+				return
+			}
 		}
 		ctx.JSON(http.StatusOK, gin.H{
 			"message": "ok",
